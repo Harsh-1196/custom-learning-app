@@ -1,0 +1,202 @@
+{
+  "candidates": [
+    {
+      "title": "Do Things that Don't Scale",
+      "author": "Paul Graham",
+      "source_name": "Paul Graham",
+      "canonical_url": "https://paulgraham.com/ds.html",
+      "slot_hint": "STARTUP_PROD",
+      "rss_snippet": "One of the most common types of advice we give at Y Combinator is to do things that don't scale.",
+      "is_evergreen": true,
+      "preset_takeaway": "Win your first handful of users through manual, unscalable effort before automating anything."
+    },
+    {
+      "title": "Maker's Schedule, Manager's Schedule",
+      "author": "Paul Graham",
+      "source_name": "Paul Graham",
+      "canonical_url": "https://paulgraham.com/makersschedule.html",
+      "slot_hint": "STARTUP_PROD",
+      "rss_snippet": "One reason programmers dislike meetings so much is that they're on a different type of schedule from other people.",
+      "is_evergreen": true,
+      "preset_takeaway": "Protect uninterrupted half-day blocks for deep building; batch meetings at the edges of your day."
+    },
+    {
+      "title": "No more yes. It's either HELL YEAH! or no.",
+      "author": "Derek Sivers",
+      "source_name": "Derek Sivers",
+      "canonical_url": "https://sive.rs/hellyeah",
+      "slot_hint": "STARTUP_PROD",
+      "rss_snippet": "When deciding whether to commit to something, if I feel anything less than 'Wow! That would be amazing! Absolutely! Hell yeah!' - then my answer is no.",
+      "is_evergreen": true,
+      "preset_takeaway": "Default to declining lukewarm commitments so you keep capacity for high-conviction work."
+    },
+    {
+      "title": "Atomic Habits: Tiny Changes, Remarkable Results",
+      "author": "James Clear",
+      "source_name": "James Clear",
+      "canonical_url": "https://jamesclear.com/atomic-habits",
+      "slot_hint": "STARTUP_PROD",
+      "rss_snippet": "Changes that seem small and unimportant at first will compound into remarkable results if you're willing to stick with them for years.",
+      "is_evergreen": true,
+      "preset_takeaway": "Optimize daily systems rather than chasing distant goals; make the right cue effortless to repeat."
+    },
+    {
+      "title": "Mental Models: The Best Way to Make Intelligent Decisions",
+      "author": "Shane Parrish",
+      "source_name": "Farnam Street",
+      "canonical_url": "https://fs.blog/mental-models/",
+      "slot_hint": "STARTUP_PROD",
+      "rss_snippet": "Mental models are how we understand the world. Not only do they shape what we think and how we understand but they shape the connections and opportunities that we see.",
+      "is_evergreen": true,
+      "preset_takeaway": "Build a latticework of foundational models from multiple disciplines instead of memorizing domain tricks."
+    },
+    {
+      "title": "Unix",
+      "author": "Wikipedia Contributors",
+      "source_name": "Wikipedia",
+      "canonical_url": "https://en.wikipedia.org/wiki/Unix",
+      "slot_hint": "TECH_HISTORY",
+      "rss_snippet": "Unix is a family of multitasking, multi-user computer operating systems that derive from the original AT&T Unix.",
+      "is_evergreen": true,
+      "preset_takeaway": null
+    },
+    {
+      "title": "ARPANET",
+      "author": "Wikipedia Contributors",
+      "source_name": "Wikipedia",
+      "canonical_url": "https://en.wikipedia.org/wiki/ARPANET",
+      "slot_hint": "TECH_HISTORY",
+      "rss_snippet": "The Advanced Research Projects Agency Network (ARPANET) was the first wide-area packet-switched network with distributed control.",
+      "is_evergreen": true,
+      "preset_takeaway": null
+    },
+    {
+      "title": "ENIAC",
+      "author": "Wikipedia Contributors",
+      "source_name": "Wikipedia",
+      "canonical_url": "https://en.wikipedia.org/wiki/ENIAC",
+      "slot_hint": "TECH_HISTORY",
+      "rss_snippet": "ENIAC was the first programmable, electronic, general-purpose digital computer, completed in 1945.",
+      "is_evergreen": true,
+      "preset_takeaway": null
+    },
+    {
+      "title": "LLM Powered Autonomous Agents",
+      "author": "Lilian Weng",
+      "source_name": "Lil'Log",
+      "canonical_url": "https://lilianweng.github.io/posts/2023-06-23-agent/",
+      "slot_hint": "AI_ENG",
+      "rss_snippet": "Building agents with LLM as its core controller is a cool concept with planning, memory, and tool use.",
+      "is_evergreen": true,
+      "preset_takeaway": null
+    },
+    {
+      "title": "The Illustrated Transformer",
+      "author": "Jay Alammar",
+      "source_name": "Jay Alammar",
+      "canonical_url": "https://jalammar.github.io/illustrated-transformer/",
+      "slot_hint": "AI_ENG",
+      "rss_snippet": "We look at the Transformer model that has been used to improve the performance of neural machine translation applications.",
+      "is_evergreen": true,
+      "preset_takeaway": null
+    },
+    {
+      "title": "The Unreasonable Effectiveness of Recurrent Neural Networks",
+      "author": "Andrej Karpathy",
+      "source_name": "Andrej Karpathy",
+      "canonical_url": "https://karpathy.github.io/2015/05/21/rnn-effectiveness/",
+      "slot_hint": "AI_ENG",
+      "rss_snippet": "There is something magical about Recurrent Neural Networks.",
+      "is_evergreen": true,
+      "preset_takeaway": null
+    },
+    {
+      "title": "vLLM: Easy, Fast, and Cheap LLM Serving with PagedAttention",
+      "author": "vLLM Team",
+      "source_name": "vLLM Blog",
+      "canonical_url": "https://blog.vllm.ai/2023/06/20/vllm.html",
+      "slot_hint": "AI_ENG",
+      "rss_snippet": "vLLM is a fast and easy-to-use library for LLM inference and serving powered by PagedAttention.",
+      "is_evergreen": true,
+      "preset_takeaway": null
+    }
+  ],
+  "fallback_ai_picks": [
+    {
+      "id": "pick-vllm",
+      "title": "vLLM (PagedAttention)",
+      "source_name": "GitHub",
+      "canonical_url": "https://github.com/vllm-project/vllm",
+      "what_it_is": "High-throughput, memory-efficient inference and serving engine for LLMs.",
+      "why_it_matters": "Understanding PagedAttention and continuous batching is foundational for shipping low-latency AI backends."
+    },
+    {
+      "id": "pick-smolagents",
+      "title": "Hugging Face smolagents",
+      "source_name": "GitHub",
+      "canonical_url": "https://github.com/huggingface/smolagents",
+      "what_it_is": "Lightweight library for building tool-calling and code-executing agents with minimal abstraction.",
+      "why_it_matters": "Makes agent loops transparent and easy to inspect without hiding prompt state behind heavy frameworks."
+    },
+    {
+      "id": "pick-llamacpp",
+      "title": "llama.cpp",
+      "source_name": "GitHub",
+      "canonical_url": "https://github.com/ggml-org/llama.cpp",
+      "what_it_is": "C/C++ LLM inference runtime supporting quantization across CPUs, GPUs, and edge hardware.",
+      "why_it_matters": "Lets builders benchmark quantized models locally with zero API cost and clear memory tradeoffs."
+    }
+  ],
+  "history_highlights": [
+    {
+      "year": 1969,
+      "title": "First ARPANET Host-to-Host Message",
+      "narrative": "Researchers at UCLA attempted to send the word LOGIN to Stanford Research Institute over ARPANET; the system crashed after LO, inadvertently creating the first packet-switched network message.",
+      "source_url": "https://en.wikipedia.org/wiki/ARPANET"
+    },
+    {
+      "year": 1971,
+      "title": "First Edition of Unix Published",
+      "narrative": "Ken Thompson and Dennis Ritchie released the first edition of the Unix Programmer's Manual at Bell Labs, popularizing composable small tools and plain-text pipelines.",
+      "source_url": "https://en.wikipedia.org/wiki/Unix"
+    }
+  ],
+  "maker_sparks": [
+    {
+      "title": "E-Ink Desk Status Display",
+      "platform": "Raspberry Pi",
+      "idea": "Drive a 2.13-inch e-paper HAT from a Raspberry Pi Zero 2 W to show today's single focus task and local weather without glowing notifications.",
+      "difficulty": "Beginner",
+      "reference_url": "https://www.raspberrypi.com/documentation/"
+    },
+    {
+      "title": "Analog Pomodoro Timer Knob",
+      "platform": "Arduino",
+      "idea": "Pair a rotary encoder with an OLED screen and quiet piezo buzzer on an Arduino Nano to start 25-minute focus blocks with zero phone contact.",
+      "difficulty": "Beginner",
+      "reference_url": "https://docs.arduino.cc/"
+    }
+  ],
+  "book_hooks": [
+    {
+      "book_title": "Designing Data-Intensive Applications",
+      "author": "Martin Kleppmann",
+      "hook": "Reliability is not about preventing every fault; it is about designing systems that continue to work correctly even when individual components fail."
+    },
+    {
+      "book_title": "The Art of Doing Science and Engineering",
+      "author": "Richard W. Hamming",
+      "hook": "If you do not work on an important problem in your field, it is unlikely you will do important work."
+    }
+  ],
+  "dsa_anchors": [
+    "Sliding Window — contrast fixed-size vs. variable-size window shrinking conditions.",
+    "Binary Search on Answer — identify monotonic predicates to turn optimization into O(n log M) search.",
+    "Topological Sort — compare Kahn's BFS indegree queue with DFS post-order cycle detection."
+  ],
+  "exercise_cues": [
+    "10 pushups or a 10-minute brisk walk after reading.",
+    "2 minutes of shoulder mobility + 15 bodyweight squats.",
+    "Step outside for 10 minutes without headphones or phone."
+  ]
+}

@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-engine"
+version = "0.1.0"
+description = "Autonomous curation and verbatim extraction engine for the Daily Signal app (Week 1 pure-Python loop engineering)."
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.10",
+    "httpx>=0.28",
+    "feedparser>=6.0",
+    "trafilatura>=2.0",
+    "beautifulsoup4>=4.12",
+    "markdownify>=1.1",
+    "python-dotenv>=1.0",
+    "langgraph>=1.0",
+    "langgraph-checkpoint-sqlite>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.9",
+    "mypy>=1.14",
+    "types-beautifulsoup4>=4.12",
+]
+
+[project.scripts]
+daily-signal-engine = "agent_engine.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+agent_engine = ["data/*.json"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["feedparser.*", "trafilatura.*", "markdownify.*", "langgraph.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "evals"]

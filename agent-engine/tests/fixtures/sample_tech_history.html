@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="author" content="Alex Rivera">
+  <title>The Quiet Architecture of Unix Pipes</title>
+  <style>.ads { color: red; }</style>
+</head>
+<body>
+  <header class="navbar">
+    <nav><a href="/">Home</a> | <a href="/archive">Archive</a> | <a href="/about">About</a></nav>
+  </header>
+  <aside class="sidebar">
+    <div class="newsletter">Subscribe to our weekly newsletter for bonus content!</div>
+  </aside>
+  <main>
+    <article>
+      <h1>The Quiet Architecture of Unix Pipes</h1>
+      <p>Doug McIlroy proposed the Unix pipe in the early seventies because he wanted small programs to compose as effortlessly as garden hoses.</p>
+      <p>Before pipes became standard, engineers routinely wrote monolithic batch tools that saved intermediate files to scarce disk sectors and required brittle glue scripts to coordinate across teams. By standardizing around plain text streams over stdin and stdout, a developer could chain filtering, sorting, and counting utilities without ever knowing the internal memory layout of the neighboring process.</p>
+      <h2>Why Composition Endured</h2>
+      <p>Every tool in the original toolkit respected a narrow contract: read input lines, transform them predictably, write output lines, and report diagnostics on stderr so downstream consumers never swallowed error messages as data. Decades later, container pipelines, distributed log processors, and command-line developer workflows still echo that same discipline.</p>
+      <p>What made the design resilient was not clever optimization or sweeping abstraction layers, but radical restraint in interface design. When interfaces stay small and text stays inspectable, bugs remain easy to isolate, swap, and reason about long after the original authors move on to new projects. That legacy explains why simple composable primitives repeatedly outlast flashy frameworks that promise to automate everything in a single opaque binary.</p>
+    </article>
+  </main>
+  <footer class="footer">Copyright Example Tech History Archive. All rights reserved.</footer>
+  <script>console.log("tracking beacon");</script>
+</body>
+</html>

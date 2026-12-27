@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0.0",
+  "date_key": "2026-12-27",
+  "status": "FALLBACK",
+  "is_revealed": false,
+  "articles": [
+    {
+      "id": "2026-12-27-tech_history-3d9c82b0",
+      "slot": "TECH_HISTORY",
+      "title": "The Quiet Architecture of Unix Pipes",
+      "author": "Alex Rivera",
+      "source_name": "Tech History Fixture",
+      "canonical_url": "https://example.org/history/bell-labs-unix",
+      "lead_excerpt": "Doug McIlroy proposed the Unix pipe in the early seventies because he wanted small programs to compose as effortlessly as garden hoses.",
+      "takeaway_note": null,
+      "read_time_min": 1,
+      "verbatim_body_md": "# The Quiet Architecture of Unix Pipes\n\nDoug McIlroy proposed the Unix pipe in the early seventies because he wanted small programs to compose as effortlessly as garden hoses.\n\nBefore pipes became standard, engineers routinely wrote monolithic batch tools that saved intermediate files to scarce disk sectors and required brittle glue scripts to coordinate across teams. By standardizing around plain text streams over stdin and stdout, a developer could chain filtering, sorting, and counting utilities without ever knowing the internal memory layout of the neighboring process.\n\n## Why Composition Endured\n\nEvery tool in the original toolkit respected a narrow contract: read input lines, transform them predictably, write output lines, and report diagnostics on stderr so downstream consumers never swallowed error messages as data. Decades later, container pipelines, distributed log processors, and command-line developer workflows still echo that same discipline.\n\nWhat made the design resilient was not clever optimization or sweeping abstraction layers, but radical restraint in interface design. When interfaces stay small and text stays inspectable, bugs remain easy to isolate, swap, and reason about long after the original authors move on to new projects. That legacy explains why simple composable primitives repeatedly outlast flashy frameworks that promise to automate everything in a single opaque binary.",
+      "content_sha256": "7d305960d42a7011c9b9815ca0c0cb54fde8c3c1a4c49ca7e04bfb42e1624c4a",
+      "curation_score": null,
+      "is_saved": false,
+      "feedback": "NONE"
+    },
+    {
+      "id": "2026-12-27-ai_eng-f8d5c44c",
+      "slot": "AI_ENG",
+      "title": "Practical Notes on Continuous Batching",
+      "author": "Sam Patel",
+      "source_name": "AI Engineering Alt Fixture",
+      "canonical_url": "https://example.org/ai/continuous-batching-notes",
+      "lead_excerpt": "Static request batching wastes GPU cycles whenever one long completion forces ten finished short requests to wait idly before returning tokens.",
+      "takeaway_note": null,
+      "read_time_min": 1,
+      "verbatim_body_md": "# Practical Notes on Continuous Batching\n\nStatic request batching wastes GPU cycles whenever one long completion forces ten finished short requests to wait idly before returning tokens.\n\nContinuous batching schedules requests at the granularity of a single decoding iteration rather than the lifetime of the entire prompt-to-EOS response. The moment any sequence emits its stop token, its KV cache pages are reclaimed and a queued request slots directly into the running batch on the very next forward pass.\n\n## Scheduler Tradeoffs\n\nIteration-level scheduling improves throughput dramatically, yet engineers must balance prefill latency against decode jitter. Prefill passes process hundreds or thousands of prompt tokens in parallel and can temporarily stall active decode steps if chunked prefill is not enabled. Separating budget limits for prompt tokens and decode tokens keeps interactive time-to-first-token predictable even under sudden bursts of incoming traffic.\n\nProduction inference stacks pair continuous batching with paged memory allocators, request preemption policies, and explicit queue depth telemetry. Measuring p50 and p99 inter-token latency alongside GPU memory utilization reveals bottlenecks far more accurately than averaging aggregate tokens per second across quiet and busy windows.",
+      "content_sha256": "6fa3c31db15c550828ae326184ba4df372b71fd64c0c41ac6b803530d6f927b2",
+      "curation_score": null,
+      "is_saved": false,
+      "feedback": "NONE"
+    },
+    {
+      "id": "2026-12-27-startup_prod-eab640fa",
+      "slot": "STARTUP_PROD",
+      "title": "Small Daily Systems Outlast Motivation",
+      "author": "Jordan Lee",
+      "source_name": "Startup & Productivity Fixture",
+      "canonical_url": "https://example.org/essays/small-daily-systems",
+      "lead_excerpt": "Most ambitious learning plans collapse not because the learner lacks curiosity, but because the daily unit of progress depends on peak willpower.",
+      "takeaway_note": "Shrink the starting friction until showing up on a tired day takes under two minutes.",
+      "read_time_min": 1,
+      "verbatim_body_md": "# Small Daily Systems Outlast Motivation\n\nMost ambitious learning plans collapse not because the learner lacks curiosity, but because the daily unit of progress depends on peak willpower.\n\nWhen a curriculum assumes two uninterrupted hours every evening, a single late meeting or tired afternoon creates a growing backlog that feels heavier with every skipped day. Eventually the guilt of catching up outweighs the joy of learning the subject, and the entire habit quietly disappears.\n\n## Design for Ordinary Days\n\nA zero-backlog system removes debt completely. Reading one original article or finishing one structured lesson moves your understanding forward today without punishing you tomorrow if life interrupts. Keep the entry bar low, strip away noisy feeds, and end every session with a clear stopping line so your brain trusts that enough truly means enough.\n\nOver twelve months, calm consistency compounds far faster than dramatic weekend cramming sessions. Focus on building an environment where high-signal reading is the easiest default action on your phone, while low-value scrolling requires deliberate friction. When the daily habit feels light enough to repeat on ordinary days, mastery stops feeling like an emergency and becomes a steady byproduct of attention.",
+      "content_sha256": "1c41a83aaf8a7442380c0390ded40b31ba89b67722117ef8e1dadff062e3c5c4",
+      "curation_score": null,
+      "is_saved": false,
+      "feedback": "NONE"
+    }
+  ],
+  "ai_picks": [
+    {
+      "id": "pick-vllm",
+      "title": "vLLM (PagedAttention)",
+      "source_name": "GitHub",
+      "canonical_url": "https://github.com/vllm-project/vllm",
+      "what_it_is": "High-throughput, memory-efficient inference and serving engine for LLMs.",
+      "why_it_matters": "Understanding PagedAttention and continuous batching is foundational for shipping low-latency AI backends."
+    },
+    {
+      "id": "pick-smolagents",
+      "title": "Hugging Face smolagents",
+      "source_name": "GitHub",
+      "canonical_url": "https://github.com/huggingface/smolagents",
+      "what_it_is": "Lightweight library for building tool-calling and code-executing agents with minimal abstraction.",
+      "why_it_matters": "Makes agent loops transparent and easy to inspect without hiding prompt state behind heavy frameworks."
+    },
+    {
+      "id": "pick-llamacpp",
+      "title": "llama.cpp",
+      "source_name": "GitHub",
+      "canonical_url": "https://github.com/ggml-org/llama.cpp",
+      "what_it_is": "C/C++ LLM inference runtime supporting quantization across CPUs, GPUs, and edge hardware.",
+      "why_it_matters": "Lets builders benchmark quantized models locally with zero API cost and clear memory tradeoffs."
+    }
+  ],
+  "history_highlight": {
+    "year": 1971,
+    "title": "First Edition of Unix Published",
+    "narrative": "Ken Thompson and Dennis Ritchie released the first edition of the Unix Programmer's Manual at Bell Labs, popularizing composable small tools and plain-text pipelines.",
+    "source_url": "https://en.wikipedia.org/wiki/Unix"
+  },
+  "maker_spark": {
+    "title": "Analog Pomodoro Timer Knob",
+    "platform": "Arduino",
+    "idea": "Pair a rotary encoder with an OLED screen and quiet piezo buzzer on an Arduino Nano to start 25-minute focus blocks with zero phone contact.",
+    "difficulty": "Beginner",
+    "reference_url": "https://docs.arduino.cc/"
+  },
+  "book_hook": {
+    "book_title": "The Art of Doing Science and Engineering",
+    "author": "Richard W. Hamming",
+    "hook": "If you do not work on an important problem in your field, it is unlikely you will do important work."
+  },
+  "dsa_anchor": "Sliding Window — contrast fixed-size vs. variable-size window shrinking conditions.",
+  "exercise_cue": "10 pushups or a 10-minute brisk walk after reading.",
+  "generated_at": "2026-12-27T09:12:26.698764Z"
+}

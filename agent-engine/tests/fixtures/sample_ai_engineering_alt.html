@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="author" content="Sam Patel">
+  <title>Practical Notes on Continuous Batching</title>
+</head>
+<body>
+  <main>
+    <article>
+      <h1>Practical Notes on Continuous Batching</h1>
+      <p>Static request batching wastes GPU cycles whenever one long completion forces ten finished short requests to wait idly before returning tokens.</p>
+      <p>Continuous batching schedules requests at the granularity of a single decoding iteration rather than the lifetime of the entire prompt-to-EOS response. The moment any sequence emits its stop token, its KV cache pages are reclaimed and a queued request slots directly into the running batch on the very next forward pass.</p>
+      <h2>Scheduler Tradeoffs</h2>
+      <p>Iteration-level scheduling improves throughput dramatically, yet engineers must balance prefill latency against decode jitter. Prefill passes process hundreds or thousands of prompt tokens in parallel and can temporarily stall active decode steps if chunked prefill is not enabled. Separating budget limits for prompt tokens and decode tokens keeps interactive time-to-first-token predictable even under sudden bursts of incoming traffic.</p>
+      <p>Production inference stacks pair continuous batching with paged memory allocators, request preemption policies, and explicit queue depth telemetry. Measuring p50 and p99 inter-token latency alongside GPU memory utilization reveals bottlenecks far more accurately than averaging aggregate tokens per second across quiet and busy windows.</p>
+    </article>
+  </main>
+</body>
+</html>

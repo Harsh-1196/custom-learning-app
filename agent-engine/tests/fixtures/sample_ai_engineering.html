@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="author" content="Maya Lin">
+  <title>Understanding KV Cache and PagedAttention in LLM Serving</title>
+</head>
+<body>
+  <nav class="navbar"><a href="/">Blog</a> | <a href="/docs">Docs</a></nav>
+  <main>
+    <article>
+      <h1>Understanding KV Cache and PagedAttention in LLM Serving</h1>
+      <p>Autoregressive decoding spends most of its memory bandwidth reading previously computed key and value tensors rather than multiplying new token weights.</p>
+      <p>Without caching, generating a sequence of length N forces the transformer to recompute attention projections for every earlier token at every decoding step, pushing total work toward $O(N^2)$ and turning interactive inference into a latency bottleneck. Caching keys and values cuts redundant arithmetic, but contiguous pre-allocation creates severe internal fragmentation when request lengths vary wildly across a batch.</p>
+      <h2>Virtual Memory Blocks for Attention</h2>
+      <p>PagedAttention borrows the core idea of operating system paging: split each sequence's KV cache into fixed-size logical blocks that map through a lightweight block table to non-contiguous physical GPU memory pages. Shared system prompts can even reference the same read-only physical blocks using copy-on-write semantics.</p>
+      <pre><code class="language-python">def allocate_block(free_list: list[int]) -> int:
+    if not free_list:
+        raise MemoryError("KV cache exhausted")
+    return free_list.pop()</code></pre>
+      <table>
+        <thead>
+          <tr><th>Strategy</th><th>Memory Waste</th><th>Prefix Sharing</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Contiguous Pre-Alloc</td><td>High</td><td>Difficult</td></tr>
+          <tr><td>PagedAttention Blocks</td><td>Low</td><td>Copy-on-Write</td></tr>
+        </tbody>
+      </table>
+      <p>By eliminating wasted reservation gaps, serving engines pack significantly more concurrent requests into the same GPU VRAM budget, raising steady-state token throughput without altering mathematical outputs or model weights.</p>
+    </article>
+  </main>
+  <div class="cookie-banner">We use cookies to improve your browsing experience.</div>
+</body>
+</html>

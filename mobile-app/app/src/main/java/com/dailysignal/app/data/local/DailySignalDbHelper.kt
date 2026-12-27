@@ -1,0 +1,83 @@
+package com.dailysignal.app.data.local
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+
+class DailySignalDbHelper(context: Context) :
+    SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
+
+    override fun onCreate(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS editions (
+                date_key TEXT PRIMARY KEY,
+                payload_json TEXT NOT NULL,
+                is_revealed INTEGER NOT NULL DEFAULT 0,
+                updated_at INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS learning_tracks (
+                track_id TEXT PRIMARY KEY,
+                payload_json TEXT NOT NULL,
+                current_index INTEGER NOT NULL DEFAULT 0,
+                completed_on_date TEXT,
+                is_paused INTEGER NOT NULL DEFAULT 0,
+                updated_at INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS saved_items (
+                id TEXT PRIMARY KEY,
+                type TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                is_read INTEGER NOT NULL DEFAULT 0,
+                saved_at INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS article_feedback (
+                article_id TEXT PRIMARY KEY,
+                feedback TEXT NOT NULL
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS app_meta (
+                meta_key TEXT PRIMARY KEY,
+                meta_value TEXT NOT NULL
+            )
+            """.trimIndent(),
+        )
+    }
+
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        // v1 baseline; future schema bumps use explicit migrations.
+    }
+
+    companion object {
+        const val DB_NAME = "daily_signal.db"
+        const val DB_VERSION = 1
+
+        const val TABLE_EDITIONS = "editions"
+        const val TABLE_TRACKS = "learning_tracks"
+        const val TABLE_SAVED = "saved_items"
+        const val TABLE_FEEDBACK = "article_feedback"
+        const val TABLE_META = "app_meta"
+
+        const val META_LAST_EVALUATED_DATE = "last_evaluated_date"
+        const val META_THEME_MODE = "theme_mode"
+        const val META_READER_FONT_SIZE = "reader_font_size"
+        const val META_CURRENT_BOOK = "current_book_title"
+        const val META_FEED_BASE_URL = "feed_base_url"
+        const val META_LAST_SYNC_MS = "last_sync_epoch_ms"
+    }
+}

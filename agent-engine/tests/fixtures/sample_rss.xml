@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Sample Engineering Feed</title>
+    <link>https://example.org</link>
+    <description>Fixture RSS feed for offline testing</description>
+    <item>
+      <title>Understanding KV Cache and PagedAttention</title>
+      <link>https://example.org/ai/kv-cache-paged-attention/?utm_source=rss&amp;utm_medium=feed#top</link>
+      <author>Maya Lin</author>
+      <pubDate>Sun, 27 Dec 2026 08:00:00 +0000</pubDate>
+      <description>Autoregressive decoding spends most of its memory bandwidth reading previously computed key and value tensors.</description>
+    </item>
+    <item>
+      <title>Duplicate Tracking Variant</title>
+      <link>https://example.org/ai/kv-cache-paged-attention?ref=twitter</link>
+      <description>Duplicate entry that canonicalization must collapse.</description>
+    </item>
+  </channel>
+</rss>

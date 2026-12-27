@@ -1,0 +1,103 @@
+{
+  "tracks": [
+    {
+      "id": "llm-inference",
+      "title": "LLM Inference Engineering",
+      "source_repo_or_url": "https://github.com/amitshekhariitbhu/llm-inference-engineering",
+      "lessons": [
+        {
+          "id": "llm-inf-01",
+          "title": "Prefill vs. Decode Phases in Transformer Inference",
+          "source_url": "https://github.com/amitshekhariitbhu/llm-inference-engineering#prefill-vs-decode",
+          "snapshot_md": "# Prefill vs. Decode Phases in Transformer Inference\n\nLarge language model inference runs in two distinct phases with very different hardware bottlenecks.\n\n## Prefill (Compute-Bound)\nDuring prefill, the entire prompt is processed in parallel in a single forward pass. High arithmetic intensity saturates GPU tensor cores, and the time required determines Time To First Token (TTFT).\n\n## Decode (Memory-Bandwidth-Bound)\nDuring decode, tokens are generated autoregressively one step at a time. Each step reads the full model weights and cached key/value tensors from HBM to emit a single token, making Inter-Token Latency (ITL) bounded by memory bandwidth.\n\n```python\n# Conceptual phase timing breakdown\nttft_ms = prefill_forward(prompt_tokens)\nitl_ms = decode_step(last_token, kv_cache)\n```\n\nRead the full upstream guide at the linked GitHub repository."
+        },
+        {
+          "id": "llm-inf-02",
+          "title": "KV Cache Fundamentals and Memory Footprint",
+          "source_url": "https://github.com/amitshekhariitbhu/llm-inference-engineering#kv-cache",
+          "snapshot_md": "# KV Cache Fundamentals and Memory Footprint\n\nAutoregressive transformers reuse key (K) and value (V) tensors from prior tokens instead of recomputing projections at every step.\n\n## Memory Formula\nFor batch size $B$, layers $L$, KV heads $H_{kv}$, head dimension $D$, and sequence length $S$ in FP16 (2 bytes):\n\n$$\\text{KV Bytes} = 2 \\times 2 \\times B \\times L \\times H_{kv} \\times D \\times S$$\n\nGrouped-Query Attention (GQA) shrinks $H_{kv}$ significantly, multiplying the number of concurrent sequences that fit inside the same GPU VRAM budget.\n\nRead the full upstream guide at the linked GitHub repository."
+        },
+        {
+          "id": "llm-inf-03",
+          "title": "PagedAttention and Non-Contiguous KV Blocks",
+          "source_url": "https://github.com/amitshekhariitbhu/llm-inference-engineering#paged-attention",
+          "snapshot_md": "# PagedAttention and Non-Contiguous KV Blocks\n\nContiguous KV cache reservation wastes substantial GPU memory through internal fragmentation and over-allocation for max sequence lengths.\n\n## Logical-to-Physical Block Table\nPagedAttention borrows OS virtual memory paging: each sequence maps fixed-size logical KV blocks to non-contiguous physical pages in GPU VRAM.\n\n```python\nclass BlockTable:\n    def __init__(self, physical_blocks: list[int]) -> None:\n        self.physical_blocks = physical_blocks\n```\n\nIdentical system prompt prefixes can share physical blocks read-only via copy-on-write, cutting latency and memory cost.\n\nRead the full upstream guide at the linked GitHub repository."
+        },
+        {
+          "id": "llm-inf-04",
+          "title": "Continuous Batching and Iteration-Level Scheduling",
+          "source_url": "https://github.com/amitshekhariitbhu/llm-inference-engineering#continuous-batching",
+          "snapshot_md": "# Continuous Batching and Iteration-Level Scheduling\n\nStatic batching stalls finished short requests behind the longest completion in the batch.\n\nContinuous batching schedules work at every single decode iteration: once a request emits EOS, its KV pages are freed and a waiting request immediately joins the next forward pass.\n\nPairing continuous batching with chunked prefill keeps p99 inter-token latency stable during mixed prompt bursts.\n\nRead the full upstream guide at the linked GitHub repository."
+        },
+        {
+          "id": "llm-inf-05",
+          "title": "Quantization Tradeoffs (FP16, INT8, INT4)",
+          "source_url": "https://github.com/amitshekhariitbhu/llm-inference-engineering#quantization",
+          "snapshot_md": "# Quantization Tradeoffs (FP16, INT8, INT4)\n\nBecause autoregressive decode is dominated by weight and KV memory reads, reducing numeric precision cuts both VRAM capacity requirements and HBM bandwidth transfer per token.\n\n| Precision | Bytes/Param | Typical Use |\n| --- | --- | --- |\n| FP16 / BF16 | 2.0 | High-accuracy baseline |\n| INT8 | 1.0 | Near-lossless serving |\n| INT4 (AWQ/GPTQ) | 0.5 | High-density / local deployment |\n\nAlways evaluate perplexity and task accuracy after quantization rather than assuming uniform degradation across architectures.\n\nRead the full upstream guide at the linked GitHub repository."
+        }
+      ]
+    },
+    {
+      "id": "agentic-ai",
+      "title": "Agentic AI",
+      "source_repo_or_url": "https://huggingface.co/learn/agents-course/unit0/introduction",
+      "lessons": [
+        {
+          "id": "agentic-01",
+          "title": "Unit 1: Introduction to Agents and Tool Calling",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/introduction",
+          "snapshot_md": "# Unit 1: Introduction to Agents and Tool Calling\n\nAn AI agent pairs a language model with a structured loop of thought, action, and observation so it can interact with external tools and verify outcomes.\n\n## Core Agent Loop\n1. Observe the current state and task goal.\n2. Decide whether to invoke a typed tool or emit a final answer.\n3. Execute the tool deterministically outside the model.\n4. Feed the exact tool output back as the next observation.\n\nRead the full original unit on the Hugging Face Agents Course."
+        },
+        {
+          "id": "agentic-02",
+          "title": "Unit 2.1: Building Transparent Agents with smolagents",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/introduction",
+          "snapshot_md": "# Unit 2.1: Building Transparent Agents with smolagents\n\n`smolagents` favors minimal abstractions so developers can inspect exact prompts, tool schemas, and execution steps directly.\n\n```python\n# Code-action agents express tool calls cleanly in Python\ndef fetch_weather(city: str) -> str:\n    return f\"Clear sky in {city}\"\n```\n\nKeeping loop state explicit makes debugging retries and token budgets straightforward.\n\nRead the full original unit on the Hugging Face Agents Course."
+        },
+        {
+          "id": "agentic-03",
+          "title": "Unit 2.3: Stateful Workflows with LangGraph",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/langgraph/introduction",
+          "snapshot_md": "# Unit 2.3: Stateful Workflows with LangGraph\n\nLangGraph models multi-step agent pipelines as explicit directed graphs (`StateGraph`) with typed state, conditional edges, bounded retry loops, and persistent checkpointing.\n\nUsing deterministic nodes for validation, deduplication, and extraction ensures LLM calls only handle judgment and routing tasks where probabilistic reasoning genuinely adds value.\n\nRead the full original unit on the Hugging Face Agents Course."
+        },
+        {
+          "id": "agentic-04",
+          "title": "Unit 3: Agentic Evaluation and Observability",
+          "source_url": "https://huggingface.co/learn/agents-course/unit3/agentic-rag/introduction",
+          "snapshot_md": "# Unit 3: Agentic Evaluation and Observability\n\nReliable agent systems measure end-to-end trajectories, not just single prompt outputs.\n\nTrack validation pass rate on Attempt 1 versus post-retry loops, critic precision and recall against adversarial inputs, fallback activation rate, and daily token budget ceilings in automated `pytest` suites.\n\nRead the full original unit on the Hugging Face Agents Course."
+        }
+      ]
+    },
+    {
+      "id": "economics",
+      "title": "Core Economics",
+      "source_repo_or_url": "https://www.core-econ.org/the-economy/",
+      "lessons": [
+        {
+          "id": "econ-01",
+          "title": "Incentives and Opportunity Cost",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/01.html",
+          "snapshot_md": "# Incentives and Opportunity Cost\n\nEvery choice carries an opportunity cost: the value of the next-best alternative you give up by picking this option.\n\n## Thinking at the Margin\nRational decisions weigh marginal benefit against marginal cost rather than sunk costs that cannot be recovered. Understanding incentives explains why systems behave the way participants are rewarded to act, not merely the way designers hoped they would.\n\nRead the full original chapter at CORE Econ."
+        },
+        {
+          "id": "econ-02",
+          "title": "Supply, Demand, and Price Signals",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/08.html",
+          "snapshot_md": "# Supply, Demand, and Price Signals\n\nPrices coordinate dispersed information across buyers and sellers without requiring a central planner.\n\nWhen scarcity rises, higher prices simultaneously incentivize producers to expand supply and encourage consumers to conserve or seek substitutes. Price ceilings and floors distort those feedback signals and routinely produce predictable shortages or surpluses.\n\nRead the full original chapter at CORE Econ."
+        },
+        {
+          "id": "econ-03",
+          "title": "Inflation, Interest Rates, and Monetary Policy",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/15.html",
+          "snapshot_md": "# Inflation, Interest Rates, and Monetary Policy\n\nInflation measures the sustained rise in the general price level — equivalently, the erosion of money's purchasing power over time.\n\nCentral banks influence aggregate demand primarily by adjusting short-term nominal interest rates relative to expected inflation (the real interest rate), balancing price stability against employment.\n\nRead the full original chapter at CORE Econ."
+        },
+        {
+          "id": "econ-04",
+          "title": "Game Theory and Strategic Interaction",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/04.html",
+          "snapshot_md": "# Game Theory and Strategic Interaction\n\nWhen your best action depends on what others choose, economic reasoning shifts to strategic interaction.\n\nIn a Nash equilibrium, no player can improve their payoff by unilaterally changing strategy. Repeated interactions, credible commitments, and aligned reputations frequently sustain cooperation even in one-shot Prisoner's Dilemma settings.\n\nRead the full original chapter at CORE Econ."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & generated runtime output
+.env
+agent-engine/output/
+
+# Android / Gradle (mobile-app)
+.gradle/
+local.properties
+mobile-app/build/
+mobile-app/app/build/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
