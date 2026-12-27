@@ -251,8 +251,14 @@ SeenItem
 3. **Artifact Hosting:** GitHub repo branch/GitHub Pages/Releases JSON served directly to the mobile pre-fetch worker (free, zero backend server).
 
 ### Locked Decisions (Confirmed)
-* **Mobile Framework & UI Overrides:** Native Android (**Kotlin + Jetpack Compose**), **mid-sized Hero button positioned on the lower-right corner** of the `Today` pre-reveal screen, and **no TTS** (audio TTS explicitly excluded).
-* **LLM Provider (`agent-engine/`):** **Groq API** (OpenAI-compatible endpoint `https://api.groq.com/openai/v1/chat/completions`, default model `llama-3.3-70b-versatile`, configurable via `GROQ_API_KEY` and `GROQ_MODEL`).
+* **Mobile Framework & UI Overrides:** Native Android (**Kotlin + Jetpack Compose**), **Direct-to-Feed `Today` screen** (no pre-reveal Hero button gate), **no TTS** (audio TTS explicitly excluded).
+* **v1.1 Product Upgrades (Confirmed):**
+  * **Clickable Original Links (Chrome Custom Tabs):** `Today` article cards open the original webpage in theme-matched Android Chrome Custom Tabs so diagrams, code, and math render intact; backend still verifies HTTP 200, paywalls, read-time caps, SHA-256, and verbatim `lead_excerpt` (`daily_edition.json` compacts `verbatim_body_md` to `""`).
+  * **Two Read-Time Tiers:** `3` **Quick Reads** (`< 7 min`, `1–6 min`) + `3` **Deep Reads** (`≤ 15 min` max each: `TECH_HISTORY`, `AI_ENG`, `STARTUP_PROD`).
+  * **Shipped Tools & Repos:** Renamed from Builder-First AI Picks, fed by live Show HN + evergreen fallback.
+  * **Learn Tab Voluntary Advance:** Zero-backlog preserved (missed days never stack), plus voluntary **← Previous / Next Lesson →** navigation anytime.
+  * **Customizable Today's Intentions:** Editable 1–3 daily goals card right on `Today` with optional **Suggest** button and dismissible yesterday carry-over chip.
+* **LLM Provider (`agent-engine/`):** **Groq API** (OpenAI-compatible endpoint `https://api.groq.com/openai/v1/chat/completions`, default model `openai/gpt-oss-120b`, configurable via `GROQ_API_KEY` and `GROQ_MODEL`).
 * **Artifact Hosting:** **GitHub Pages** serving static HTTPS JSON artifacts (`daily_edition.json` and `syllabus.json`) at `https://harsh-1196.github.io/custom-learning-app`.
 * **Monorepo Structure:**
   * `agent-engine/` — Python 3.12+ backend (Loop Engineering → LangGraph → MCP → Evals → GitHub Actions).

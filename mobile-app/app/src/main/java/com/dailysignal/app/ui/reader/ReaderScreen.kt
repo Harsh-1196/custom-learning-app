@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.BookmarkBorder
@@ -57,6 +58,8 @@ fun ReaderScreen(
     onToggleSave: () -> Unit,
     onOpenOriginalUrl: (String) -> Unit,
     onToggleLessonComplete: (() -> Unit)? = null,
+    onPreviousLesson: (() -> Unit)? = null,
+    onNextLesson: (() -> Unit)? = null,
 ) {
     val colors = DailySignalTheme.colors
 
@@ -210,7 +213,53 @@ fun ReaderScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(16.dp))
+                if (onPreviousLesson != null || onNextLesson != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (onPreviousLesson != null) {
+                            TextButton(onClick = onPreviousLesson) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = null,
+                                    tint = colors.inkPrimary,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Text(
+                                    text = " Previous",
+                                    color = colors.inkPrimary,
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                            }
+                        } else {
+                            Spacer(modifier = Modifier.size(1.dp))
+                        }
+                        if (onNextLesson != null) {
+                            Button(
+                                onClick = onNextLesson,
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = colors.surfaceSubtle,
+                                    contentColor = colors.inkPrimary,
+                                ),
+                            ) {
+                                Text(
+                                    text = "Next Lesson ",
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
                 TextButton(
                     onClick = { onOpenOriginalUrl(payload.canonicalUrl) },
                     modifier = Modifier.align(Alignment.CenterHorizontally),

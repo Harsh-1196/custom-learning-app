@@ -18,6 +18,7 @@ class ContractDeserializationTest {
         val file = File("src/main/assets/seeds/daily_edition.json")
         assertTrue("Expected seed daily_edition.json at ${file.absolutePath}", file.exists())
         val edition = SignalJson.decodeFromString(DailyEdition.serializer(), file.readText())
+        assertEquals("1.1.0", edition.schemaVersion)
         assertEquals(3, edition.articles.size)
         assertEquals(
             setOf(ArticleSlot.TECH_HISTORY, ArticleSlot.AI_ENG, ArticleSlot.STARTUP_PROD),
@@ -25,12 +26,18 @@ class ContractDeserializationTest {
         )
         edition.articles.forEach { article ->
             assertEquals(64, article.contentSha256.length)
-            assertTrue(article.verbatimBodyMd.isNotBlank())
+            assertTrue(article.leadExcerpt.isNotBlank())
+            assertTrue("Deep read must be <= 15 min: ${article.readTimeMin}", article.readTimeMin in 1..15)
             if (article.slot == ArticleSlot.STARTUP_PROD) {
                 assertNotNull(article.takeawayNote)
             } else {
                 assertNull(article.takeawayNote)
             }
+        }
+        assertTrue(edition.quickReads.size <= 3)
+        edition.quickReads.forEach { q ->
+            assertEquals(64, q.contentSha256.length)
+            assertTrue("Quick read must be < 7 min: ${q.readTimeMin}", q.readTimeMin in 1..6)
         }
         assertTrue(edition.aiPicks.size in 2..3)
     }

@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.MoreVert
@@ -34,6 +35,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +62,7 @@ fun LearnScreen(
     onToggleSaveLesson: (LearningTrack, LessonItem) -> Unit,
     onToggleComplete: (String) -> Unit,
     onTogglePause: (String) -> Unit,
+    onNextLesson: (String) -> Unit,
     onViewSyllabus: (String) -> Unit,
 ) {
     val colors = DailySignalTheme.colors
@@ -99,6 +102,7 @@ fun LearnScreen(
                 onToggleSaveLesson = { lesson -> onToggleSaveLesson(track, lesson) },
                 onToggleComplete = { onToggleComplete(track.id) },
                 onTogglePause = { onTogglePause(track.id) },
+                onNextLesson = { onNextLesson(track.id) },
                 onViewSyllabus = { onViewSyllabus(track.id) },
             )
         }
@@ -114,6 +118,7 @@ private fun LearningTrackCard(
     onToggleSaveLesson: (LessonItem) -> Unit,
     onToggleComplete: () -> Unit,
     onTogglePause: () -> Unit,
+    onNextLesson: () -> Unit,
     onViewSyllabus: () -> Unit,
 ) {
     val colors = DailySignalTheme.colors
@@ -267,6 +272,30 @@ private fun LearningTrackCard(
                     tint = if (isSaved) colors.accent else colors.inkSecondary,
                     modifier = Modifier.size(18.dp),
                 )
+            }
+        }
+
+        if (!track.isPaused && track.currentIndex < track.lessons.lastIndex) {
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(onClick = onNextLesson) {
+                    Text(
+                        text = "Next in series",
+                        color = colors.accent,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        tint = colors.accent,
+                        modifier = Modifier
+                            .padding(start = 4.dp)
+                            .size(15.dp),
+                    )
+                }
             }
         }
     }

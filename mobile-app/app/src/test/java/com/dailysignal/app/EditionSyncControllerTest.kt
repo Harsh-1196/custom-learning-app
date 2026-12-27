@@ -44,19 +44,41 @@ class EditionSyncControllerTest {
         private val _prefs = MutableStateFlow(UserPreferences())
         override val preferences: StateFlow<UserPreferences> = _prefs.asStateFlow()
 
+        private val _opened = MutableStateFlow<Set<String>>(emptySet())
+        override val openedIds: StateFlow<Set<String>> = _opened.asStateFlow()
+
+        private val _goals = MutableStateFlow<List<com.dailysignal.app.data.model.DailyGoal>>(emptyList())
+        override val todayGoals: StateFlow<List<com.dailysignal.app.data.model.DailyGoal>> = _goals.asStateFlow()
+
+        private val _yesterdayGoals = MutableStateFlow<List<com.dailysignal.app.data.model.DailyGoal>>(emptyList())
+        override val yesterdayUnfinishedGoals: StateFlow<List<com.dailysignal.app.data.model.DailyGoal>> =
+            _yesterdayGoals.asStateFlow()
+
         override suspend fun initializeIfNeeded(today: String) = Unit
         override suspend fun evaluateDateRollover(today: String) = Unit
         override fun revealTodayEdition() {
             _edition.value = _edition.value?.copy(isRevealed = true)
         }
+        override fun markArticleOpened(id: String) {
+            _opened.value = _opened.value + id
+        }
         override fun setArticleFeedback(articleId: String, feedback: FeedbackState) = Unit
         override fun toggleSaveArticle(article: ArticleItem) = Unit
+        override fun toggleSaveQuickRead(item: com.dailysignal.app.data.model.QuickReadItem) = Unit
         override fun toggleSaveAiPick(pick: AiPickItem) = Unit
         override fun toggleSaveLesson(track: LearningTrack, lesson: LessonItem) = Unit
         override fun removeSavedItem(id: String) = Unit
         override fun markSavedItemRead(id: String) = Unit
         override fun toggleTrackLessonComplete(trackId: String, today: String) = Unit
         override fun toggleTrackPaused(trackId: String) = Unit
+        override fun advanceTrackLesson(trackId: String) = Unit
+        override fun previousTrackLesson(trackId: String) = Unit
+        override fun addDailyGoal(dateKey: String, text: String) = Unit
+        override fun toggleDailyGoal(id: String) = Unit
+        override fun updateDailyGoal(id: String, text: String) = Unit
+        override fun deleteDailyGoal(id: String) = Unit
+        override fun carryOverYesterdayGoals(today: String) = Unit
+        override fun dismissYesterdayGoals() = Unit
         override fun updatePreferences(transform: (UserPreferences) -> UserPreferences) {
             _prefs.value = transform(_prefs.value)
         }

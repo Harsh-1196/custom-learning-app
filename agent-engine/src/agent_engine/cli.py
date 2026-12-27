@@ -512,9 +512,18 @@ def _cmd_run_graph(args: argparse.Namespace) -> int:
         )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    if getattr(args, "compact_bodies", False):
+        compact_articles = [
+            a.model_copy(update={"verbatim_body_md": ""}) for a in edition.articles
+        ]
+        edition = edition.model_copy(update={"articles": compact_articles})
     output_path.write_text(edition.model_dump_json(indent=2), encoding="utf-8")
     seen_store.save(seen_path)
     print(f"Graph Status: {edition.status.value} -> wrote {output_path}")
+    print(
+        f"Deep: {len(edition.articles)} | Quick: {len(edition.quick_reads)} "
+        f"| Picks: {len(edition.ai_picks)}"
+    )
     print(f"Trace Summary: {json.dumps(summary)}")
     return 0
 
@@ -543,6 +552,7 @@ def _cmd_publish_site(args: argparse.Namespace) -> int:
         ),
         trace_dir=None,
         offline_fixtures=args.offline_fixtures,
+        compact_bodies=True,
     )
     rc = _cmd_run_graph(graph_args)
     if rc != 0:

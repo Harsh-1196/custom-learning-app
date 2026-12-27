@@ -6,9 +6,11 @@ import com.dailysignal.app.data.model.AiPickItem
 import com.dailysignal.app.data.model.ArticleItem
 import com.dailysignal.app.data.model.DEFAULT_FEED_BASE_URL
 import com.dailysignal.app.data.model.DailyEdition
+import com.dailysignal.app.data.model.DailyGoal
 import com.dailysignal.app.data.model.FeedbackState
 import com.dailysignal.app.data.model.LearningTrack
 import com.dailysignal.app.data.model.LessonItem
+import com.dailysignal.app.data.model.QuickReadItem
 import com.dailysignal.app.data.model.ReaderFontSize
 import com.dailysignal.app.data.model.SavedItem
 import com.dailysignal.app.data.model.SavedItemType
@@ -33,18 +35,31 @@ interface SignalRepository {
     val tracks: StateFlow<List<LearningTrack>>
     val savedItems: StateFlow<List<SavedItem>>
     val preferences: StateFlow<UserPreferences>
+    val openedIds: StateFlow<Set<String>>
+    val todayGoals: StateFlow<List<DailyGoal>>
+    val yesterdayUnfinishedGoals: StateFlow<List<DailyGoal>>
 
     suspend fun initializeIfNeeded(today: String = LocalDate.now().toString())
     suspend fun evaluateDateRollover(today: String = LocalDate.now().toString())
     fun revealTodayEdition()
+    fun markArticleOpened(id: String)
     fun setArticleFeedback(articleId: String, feedback: FeedbackState)
     fun toggleSaveArticle(article: ArticleItem)
+    fun toggleSaveQuickRead(item: QuickReadItem)
     fun toggleSaveAiPick(pick: AiPickItem)
     fun toggleSaveLesson(track: LearningTrack, lesson: LessonItem)
     fun removeSavedItem(id: String)
     fun markSavedItemRead(id: String)
     fun toggleTrackLessonComplete(trackId: String, today: String = LocalDate.now().toString())
     fun toggleTrackPaused(trackId: String)
+    fun advanceTrackLesson(trackId: String)
+    fun previousTrackLesson(trackId: String)
+    fun addDailyGoal(dateKey: String, text: String)
+    fun toggleDailyGoal(id: String)
+    fun updateDailyGoal(id: String, text: String)
+    fun deleteDailyGoal(id: String)
+    fun carryOverYesterdayGoals(today: String)
+    fun dismissYesterdayGoals()
     fun updatePreferences(transform: (UserPreferences) -> UserPreferences)
     suspend fun upsertEdition(newEdition: DailyEdition)
     suspend fun upsertSyllabus(bundle: SyllabusBundle)
@@ -73,12 +88,30 @@ class LocalSignalRepository(
     private val _preferences = MutableStateFlow(UserPreferences())
     override val preferences: StateFlow<UserPreferences> = _preferences.asStateFlow()
 
+    private val _openedIds = MutableStateFlow<Set<String>>(emptySet())
+    override val openedIds: StateFlow<Set<String>> = _openedIds.asStateFlow()
+
+    private val _todayGoals = MutableStateFlow<List<DailyGoal>>(emptyList())
+    override val todayGoals: StateFlow<List<DailyGoal>> = _todayGoals.asStateFlow()
+
+    private val _yesterdayUnfinishedGoals = MutableStateFlow<List<DailyGoal>>(emptyList())
+    override val yesterdayUnfinishedGoals: StateFlow<List<DailyGoal>> =
+        _yesterdayUnfinishedGoals.asStateFlow()
+
     override suspend fun initializeIfNeeded(today: String) = withContext(dbDispatcher) {
         val prefs = loadPreferences()
         _preferences.value = prefs
 
         var loadedSaved = loadSavedItems()
         _savedItems.value = loadedSaved
+        _openedIds.value = loadOpenedIds()
+        _todayGoals.value = loadGoalsForDate(today)
+        val yesterday = runCatching { LocalDate.parse(today).minusDays(1).toString() }.getOrNull()
+        _yesterdayUnfinishedGoals.value = if (yesterday != null) {
+            loadGoalsForDate(yesterday).filter { !it.isDone }
+        } else {
+            emptyList()
+        }
 
         val feedbackMap = loadFeedbackMap()
         val savedIds = loadedSaved.map { it.id }.toSet()
@@ -128,6 +161,23 @@ class LocalSignalRepository(
         _edition.value = updated
         ioScope.launch {
             persistEdition(updated)
+        }
+    }
+
+    override fun markArticleOpened(id: String) {
+        if (id in _openedIds.value) return
+        _openedIds.value = _openedIds.value + id
+        ioScope.launch {
+            val values = ContentValues().apply {
+                put("article_id", id)
+                put("opened_at", System.currentTimeMillis())
+            }
+            dbHelper.writableDatabase.insertWithOnConflict(
+                DailySignalDbHelper.TABLE_OPENED,
+                null,
+                values,
+                android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE,
+            )
         }
     }
 
@@ -181,6 +231,27 @@ class LocalSignalRepository(
             addSavedItem(item)
         }
         syncArticleSavedFlag(article.id, !existing)
+    }
+
+    override fun toggleSaveQuickRead(item: QuickReadItem) {
+        val existing = _savedItems.value.any { it.id == item.id }
+        if (existing) {
+            removeSavedItem(item.id)
+        } else {
+            val saved = SavedItem(
+                id = item.id,
+                type = SavedItemType.ARTICLE,
+                title = item.title,
+                subtitle = item.leadExcerpt,
+                sourceName = item.author?.let { "$it • ${item.sourceName}" } ?: item.sourceName,
+                canonicalUrl = item.canonicalUrl,
+                verbatimBodyMd = null,
+                readTimeMin = item.readTimeMin,
+                isRead = item.id in _openedIds.value,
+                savedAtEpochMs = System.currentTimeMillis(),
+            )
+            addSavedItem(saved)
+        }
     }
 
     override fun toggleSaveAiPick(pick: AiPickItem) {
@@ -269,6 +340,85 @@ class LocalSignalRepository(
             }
         }
         changed?.let { t -> ioScope.launch { persistTrack(t) } }
+    }
+
+    override fun advanceTrackLesson(trackId: String) {
+        var changed: LearningTrack? = null
+        _tracks.value = _tracks.value.map { track ->
+            if (track.id == trackId) {
+                ZeroBacklogEngine.advanceToNextLesson(track).also { changed = it }
+            } else {
+                track
+            }
+        }
+        changed?.let { t -> ioScope.launch { persistTrack(t) } }
+    }
+
+    override fun previousTrackLesson(trackId: String) {
+        var changed: LearningTrack? = null
+        _tracks.value = _tracks.value.map { track ->
+            if (track.id == trackId) {
+                ZeroBacklogEngine.goToPreviousLesson(track).also { changed = it }
+            } else {
+                track
+            }
+        }
+        changed?.let { t -> ioScope.launch { persistTrack(t) } }
+    }
+
+    override fun addDailyGoal(dateKey: String, text: String) {
+        val cleaned = text.trim()
+        if (cleaned.isEmpty() || _todayGoals.value.size >= 3) return
+        val goal = DailyGoal(
+            id = "goal-${System.nanoTime()}",
+            dateKey = dateKey,
+            text = cleaned,
+            isDone = false,
+            sortOrder = _todayGoals.value.size,
+        )
+        _todayGoals.value = _todayGoals.value + goal
+        ioScope.launch { persistGoal(goal) }
+    }
+
+    override fun toggleDailyGoal(id: String) {
+        var changed: DailyGoal? = null
+        _todayGoals.value = _todayGoals.value.map { g ->
+            if (g.id == id) g.copy(isDone = !g.isDone).also { changed = it } else g
+        }
+        changed?.let { g -> ioScope.launch { persistGoal(g) } }
+    }
+
+    override fun updateDailyGoal(id: String, text: String) {
+        val cleaned = text.trim()
+        if (cleaned.isEmpty()) return
+        var changed: DailyGoal? = null
+        _todayGoals.value = _todayGoals.value.map { g ->
+            if (g.id == id) g.copy(text = cleaned).also { changed = it } else g
+        }
+        changed?.let { g -> ioScope.launch { persistGoal(g) } }
+    }
+
+    override fun deleteDailyGoal(id: String) {
+        _todayGoals.value = _todayGoals.value.filterNot { it.id == id }
+        ioScope.launch {
+            dbHelper.writableDatabase.delete(
+                DailySignalDbHelper.TABLE_GOALS,
+                "id = ?",
+                arrayOf(id),
+            )
+        }
+    }
+
+    override fun carryOverYesterdayGoals(today: String) {
+        val slotsLeft = (3 - _todayGoals.value.size).coerceAtLeast(0)
+        if (slotsLeft == 0) return
+        val toAdd = _yesterdayUnfinishedGoals.value.take(slotsLeft)
+        toAdd.forEach { old -> addDailyGoal(today, old.text) }
+        _yesterdayUnfinishedGoals.value = emptyList()
+    }
+
+    override fun dismissYesterdayGoals() {
+        _yesterdayUnfinishedGoals.value = emptyList()
     }
 
     override fun updatePreferences(transform: (UserPreferences) -> UserPreferences) {
@@ -531,5 +681,56 @@ class LocalSignalRepository(
             values,
             android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE,
         )
+    }
+
+    private fun loadOpenedIds(): Set<String> {
+        val ids = mutableSetOf<String>()
+        dbHelper.readableDatabase.rawQuery(
+            "SELECT article_id FROM ${DailySignalDbHelper.TABLE_OPENED}",
+            null,
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                ids.add(cursor.getString(0))
+            }
+        }
+        return ids
+    }
+
+    private fun persistGoal(goal: DailyGoal) {
+        val values = ContentValues().apply {
+            put("id", goal.id)
+            put("date_key", goal.dateKey)
+            put("text", goal.text)
+            put("is_done", if (goal.isDone) 1 else 0)
+            put("sort_order", goal.sortOrder)
+        }
+        dbHelper.writableDatabase.insertWithOnConflict(
+            DailySignalDbHelper.TABLE_GOALS,
+            null,
+            values,
+            android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE,
+        )
+    }
+
+    private fun loadGoalsForDate(dateKey: String): List<DailyGoal> {
+        val goals = mutableListOf<DailyGoal>()
+        dbHelper.readableDatabase.rawQuery(
+            "SELECT id, date_key, text, is_done, sort_order FROM ${DailySignalDbHelper.TABLE_GOALS} " +
+                "WHERE date_key = ? ORDER BY sort_order ASC",
+            arrayOf(dateKey),
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                goals.add(
+                    DailyGoal(
+                        id = cursor.getString(0),
+                        dateKey = cursor.getString(1),
+                        text = cursor.getString(2),
+                        isDone = cursor.getInt(3) == 1,
+                        sortOrder = cursor.getInt(4),
+                    ),
+                )
+            }
+        }
+        return goals
     }
 }

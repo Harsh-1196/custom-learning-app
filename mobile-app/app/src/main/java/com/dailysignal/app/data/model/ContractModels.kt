@@ -43,11 +43,24 @@ data class ArticleItem(
     @SerialName("lead_excerpt") val leadExcerpt: String,
     @SerialName("takeaway_note") val takeawayNote: String? = null,
     @SerialName("read_time_min") val readTimeMin: Int,
-    @SerialName("verbatim_body_md") val verbatimBodyMd: String,
+    @SerialName("verbatim_body_md") val verbatimBodyMd: String = "",
     @SerialName("content_sha256") val contentSha256: String,
     @SerialName("curation_score") val curationScore: Double? = null,
     @SerialName("is_saved") val isSaved: Boolean = false,
     val feedback: FeedbackState = FeedbackState.NONE,
+)
+
+@Serializable
+data class QuickReadItem(
+    val id: String,
+    val title: String,
+    val author: String? = null,
+    @SerialName("source_name") val sourceName: String,
+    @SerialName("canonical_url") val canonicalUrl: String,
+    @SerialName("lead_excerpt") val leadExcerpt: String,
+    @SerialName("read_time_min") val readTimeMin: Int,
+    @SerialName("content_sha256") val contentSha256: String,
+    @SerialName("is_saved") val isSaved: Boolean = false,
 )
 
 @Serializable
@@ -86,11 +99,12 @@ data class BookHook(
 
 @Serializable
 data class DailyEdition(
-    @SerialName("schema_version") val schemaVersion: String = "1.0.0",
+    @SerialName("schema_version") val schemaVersion: String = "1.1.0",
     @SerialName("date_key") val dateKey: String,
     val status: EditionStatus,
     @SerialName("is_revealed") val isRevealed: Boolean = false,
     val articles: List<ArticleItem>,
+    @SerialName("quick_reads") val quickReads: List<QuickReadItem> = emptyList(),
     @SerialName("ai_picks") val aiPicks: List<AiPickItem>,
     @SerialName("history_highlight") val historyHighlight: HistoryHighlight,
     @SerialName("maker_spark") val makerSpark: MakerSpark? = null,
@@ -181,6 +195,14 @@ data class UserPreferences(
     val currentBookTitle: String = "",
     val feedBaseUrl: String = DEFAULT_FEED_BASE_URL,
     val lastSyncEpochMs: Long = 0L,
+)
+
+data class DailyGoal(
+    val id: String,
+    val dateKey: String,
+    val text: String,
+    val isDone: Boolean = false,
+    val sortOrder: Int = 0,
 )
 
 data class ReaderPayload(

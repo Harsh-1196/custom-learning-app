@@ -115,4 +115,24 @@ class ZeroBacklogEngineTest {
         assertTrue(ZeroBacklogEngine.isAllLessonsCompleted(rolled.first()))
         assertEquals(1f, ZeroBacklogEngine.progressFraction(rolled.first()), 0.001f)
     }
+
+    @Test
+    fun voluntaryNextAndPreviousNavigationRespectsBounds() {
+        val start = sampleTrack(count = 3, currentIndex = 0, completedOnDate = "2026-12-27")
+        val next = ZeroBacklogEngine.advanceToNextLesson(start)
+        assertEquals(1, next.currentIndex)
+        assertNull(next.completedOnDate)
+
+        val end = ZeroBacklogEngine.advanceToNextLesson(next)
+        assertEquals(2, end.currentIndex)
+        // Clamped safely at final lesson
+        assertEquals(2, ZeroBacklogEngine.advanceToNextLesson(end).currentIndex)
+
+        val back = ZeroBacklogEngine.goToPreviousLesson(end)
+        assertEquals(1, back.currentIndex)
+        val backToStart = ZeroBacklogEngine.goToPreviousLesson(back)
+        assertEquals(0, backToStart.currentIndex)
+        // Clamped safely at index 0
+        assertEquals(0, ZeroBacklogEngine.goToPreviousLesson(backToStart).currentIndex)
+    }
 }

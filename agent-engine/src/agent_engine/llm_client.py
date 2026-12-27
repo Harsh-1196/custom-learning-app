@@ -9,7 +9,7 @@ import httpx
 from pydantic import BaseModel, Field
 
 DEFAULT_GROQ_BASE_URL = "https://api.groq.com/openai/v1"
-DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile"
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 
 
 class LLMClientError(RuntimeError):

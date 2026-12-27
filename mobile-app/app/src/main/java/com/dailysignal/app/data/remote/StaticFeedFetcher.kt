@@ -109,9 +109,17 @@ class HttpStaticFeedFetcher : FeedFetcher {
             return false
         }
         if (edition.aiPicks.size !in 2..3) return false
-        return edition.articles.all {
-            it.verbatimBodyMd.isNotBlank() && it.contentSha256.length == 64
+        val deepOk = edition.articles.all {
+            it.leadExcerpt.isNotBlank() &&
+                it.contentSha256.length == 64 &&
+                it.readTimeMin in 1..15
         }
+        val quickOk = edition.quickReads.size <= 3 && edition.quickReads.all {
+            it.leadExcerpt.isNotBlank() &&
+                it.contentSha256.length == 64 &&
+                it.readTimeMin in 1..6
+        }
+        return deepOk && quickOk
     }
 
     private fun isValidSyllabus(bundle: SyllabusBundle): Boolean {

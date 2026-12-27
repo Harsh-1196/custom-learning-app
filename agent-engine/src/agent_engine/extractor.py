@@ -317,6 +317,7 @@ def extract_from_html(
     canonical_url: str,
     http_status: int = 200,
     min_words: int = 150,
+    max_read_time_min: int | None = None,
 ) -> ExtractionResult:
     """Run full deterministic extraction and integrity checks on raw HTML."""
     if http_status in {401, 402, 403}:
@@ -338,6 +339,13 @@ def extract_from_html(
     if not balanced:
         raise ExtractionError(canonical_url, "Unbalanced Markdown code fences detected")
 
+    read_time_min = estimate_read_time_min(verbatim_md)
+    if max_read_time_min is not None and read_time_min > max_read_time_min:
+        raise ExtractionError(
+            canonical_url,
+            f"Article exceeds {max_read_time_min}-minute read limit ({read_time_min} min)",
+        )
+
     return ExtractionResult(
         canonical_url=canonical_url,
         http_status=http_status,
@@ -346,7 +354,7 @@ def extract_from_html(
         verbatim_body_md=verbatim_md,
         content_sha256=compute_content_sha256(verbatim_md),
         word_count=word_count,
-        read_time_min=estimate_read_time_min(verbatim_md),
+        read_time_min=read_time_min,
         code_fences_balanced=balanced,
         is_paywalled=paywalled,
     )
@@ -356,6 +364,7 @@ def fetch_and_extract_article(
     url: str,
     http_client: httpx.Client,
     min_words: int = 150,
+    max_read_time_min: int | None = None,
 ) -> ExtractionResult:
     """Fetch a live URL with tight timeout and run deterministic verbatim extraction."""
     try:
@@ -374,4 +383,5 @@ def fetch_and_extract_article(
         canonical_url=url,
         http_status=response.status_code,
         min_words=min_words,
+        max_read_time_min=max_read_time_min,
     )

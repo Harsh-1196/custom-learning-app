@@ -1,15 +1,9 @@
 package com.dailysignal.app.ui.screens
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -25,42 +19,58 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Circle
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.HistoryEdu
 import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.material.icons.outlined.OpenInBrowser
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.dailysignal.app.data.model.AiPickItem
 import com.dailysignal.app.data.model.ArticleItem
 import com.dailysignal.app.data.model.ArticleSlot
 import com.dailysignal.app.data.model.DailyEdition
+import com.dailysignal.app.data.model.DailyGoal
 import com.dailysignal.app.data.model.FeedbackState
+import com.dailysignal.app.data.model.QuickReadItem
 import com.dailysignal.app.ui.theme.DailySignalTheme
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -68,25 +78,35 @@ import java.util.Locale
 fun TodayScreen(
     edition: DailyEdition?,
     savedIds: Set<String>,
+    openedIds: Set<String>,
+    todayGoals: List<DailyGoal>,
+    yesterdayUnfinishedGoals: List<DailyGoal>,
     currentBookOverride: String,
-    onRevealClick: () -> Unit,
-    onOpenArticle: (ArticleItem) -> Unit,
+    onOpenUrl: (String, String?) -> Unit,
+    onShareLink: (String, String) -> Unit,
     onToggleSaveArticle: (ArticleItem) -> Unit,
+    onToggleSaveQuickRead: (QuickReadItem) -> Unit,
     onArticleFeedback: (String, FeedbackState) -> Unit,
-    onOpenAiPickUrl: (String) -> Unit,
     onToggleSaveAiPick: (AiPickItem) -> Unit,
+    onAddGoal: (String) -> Unit,
+    onToggleGoal: (String) -> Unit,
+    onDeleteGoal: (String) -> Unit,
+    onCarryOverYesterdayGoals: () -> Unit,
+    onDismissYesterdayGoals: () -> Unit,
     onNavigateToLearn: () -> Unit,
 ) {
     val colors = DailySignalTheme.colors
     if (edition == null) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(colors.canvas),
-            contentAlignment = Alignment.Center,
+                .background(colors.canvas)
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = "Preparing today's drop...",
+                text = "Loading today's links...",
                 color = colors.inkSecondary,
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -94,138 +114,13 @@ fun TodayScreen(
         return
     }
 
-    AnimatedContent(
-        targetState = edition.isRevealed,
-        transitionSpec = {
-            fadeIn(animationSpec = tween(220)) togetherWith fadeOut(animationSpec = tween(140))
-        },
-        label = "today_reveal_transition",
-    ) { isRevealed ->
-        if (!isRevealed) {
-            TodayPreReveal(
-                edition = edition,
-                onRevealClick = onRevealClick,
-            )
-        } else {
-            TodayRevealedFeed(
-                edition = edition,
-                savedIds = savedIds,
-                currentBookOverride = currentBookOverride,
-                onOpenArticle = onOpenArticle,
-                onToggleSaveArticle = onToggleSaveArticle,
-                onArticleFeedback = onArticleFeedback,
-                onOpenAiPickUrl = onOpenAiPickUrl,
-                onToggleSaveAiPick = onToggleSaveAiPick,
-                onNavigateToLearn = onNavigateToLearn,
-            )
+    val greeting = remember {
+        when (LocalTime.now().hour) {
+            in 5..11 -> "Good morning"
+            in 12..16 -> "Good afternoon"
+            else -> "Good evening"
         }
     }
-}
-
-@Composable
-private fun TodayPreReveal(
-    edition: DailyEdition,
-    onRevealClick: () -> Unit,
-) {
-    val colors = DailySignalTheme.colors
-    val formattedDate = remember(edition.dateKey) {
-        runCatching {
-            LocalDate.parse(edition.dateKey)
-                .format(DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.getDefault()))
-        }.getOrDefault(edition.dateKey)
-    }
-    val totalMin = remember(edition.articles) { edition.articles.sumOf { it.readTimeMin } }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(colors.canvas)
-            .padding(horizontal = 24.dp, vertical = 20.dp),
-    ) {
-        Column(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(top = 48.dp),
-        ) {
-            Text(
-                text = formattedDate.uppercase(Locale.getDefault()),
-                color = colors.inkSecondary,
-                style = MaterialTheme.typography.labelMedium,
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(
-                text = "One calm drop.\nZero rabbit holes.",
-                color = colors.inkPrimary,
-                style = MaterialTheme.typography.displaySmall,
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(colors.accentContainer)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(7.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(colors.accent),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "Ready • ${edition.articles.size} original reads (~$totalMin min)",
-                    color = colors.inkPrimary,
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            }
-        }
-
-        // Mid-sized tactile Hero Icon Button anchored on the lower-right corner (locked spec)
-        Surface(
-            onClick = onRevealClick,
-            shape = RoundedCornerShape(20.dp),
-            color = colors.accent,
-            shadowElevation = 6.dp,
-            tonalElevation = 4.dp,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(bottom = 12.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.AutoAwesome,
-                    contentDescription = null,
-                    tint = colors.accentOn,
-                    modifier = Modifier.size(22.dp),
-                )
-                Text(
-                    text = "Open Today's Drop",
-                    color = colors.accentOn,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun TodayRevealedFeed(
-    edition: DailyEdition,
-    savedIds: Set<String>,
-    currentBookOverride: String,
-    onOpenArticle: (ArticleItem) -> Unit,
-    onToggleSaveArticle: (ArticleItem) -> Unit,
-    onArticleFeedback: (String, FeedbackState) -> Unit,
-    onOpenAiPickUrl: (String) -> Unit,
-    onToggleSaveAiPick: (AiPickItem) -> Unit,
-    onNavigateToLearn: () -> Unit,
-) {
-    val colors = DailySignalTheme.colors
     val formattedDate = remember(edition.dateKey) {
         runCatching {
             LocalDate.parse(edition.dateKey)
@@ -233,14 +128,15 @@ private fun TodayRevealedFeed(
         }.getOrDefault(edition.dateKey)
     }
 
+    // Direct-to-Feed: zero pre-reveal Hero gate! Opens straight into today's finite drop.
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(colors.canvas),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item(key = "header") {
+        item(key = "today_greeting") {
             Column(modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
                 Text(
                     text = formattedDate.uppercase(Locale.getDefault()),
@@ -249,11 +145,64 @@ private fun TodayRevealedFeed(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Today's 3 Original Reads",
+                    text = greeting,
                     color = colors.inkPrimary,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                val quickLabel = if (edition.quickReads.isNotEmpty()) {
+                    "${edition.quickReads.size} quick (<7m) • ${edition.articles.size} deep (≤15m)"
+                } else {
+                    "${edition.articles.size} deep reads (≤15m)"
+                }
+                Text(
+                    text = quickLabel,
+                    color = colors.accent,
+                    style = MaterialTheme.typography.labelMedium,
                 )
             }
+        }
+
+        // Section 1: Today's Intentions (Customizable 1-3 daily goals — Option C Hybrid)
+        item(key = "today_intentions") {
+            DailyIntentionsCard(
+                goals = todayGoals,
+                yesterdayUnfinished = yesterdayUnfinishedGoals,
+                suggestions = listOf(
+                    edition.dsaAnchor,
+                    edition.exerciseCue,
+                    "Read 1 Learn lesson end-to-end",
+                ),
+                onAddGoal = onAddGoal,
+                onToggleGoal = onToggleGoal,
+                onDeleteGoal = onDeleteGoal,
+                onCarryOver = onCarryOverYesterdayGoals,
+                onDismissCarryOver = onDismissYesterdayGoals,
+            )
+        }
+
+        // Section 2: Quick Reads (< 7 min)
+        if (edition.quickReads.isNotEmpty()) {
+            item(key = "quick_reads_group") {
+                QuickReadsGroupCard(
+                    quickReads = edition.quickReads,
+                    savedIds = savedIds,
+                    openedIds = openedIds,
+                    onOpen = { q -> onOpenUrl(q.canonicalUrl, q.id) },
+                    onShare = { q -> onShareLink(q.title, q.canonicalUrl) },
+                    onToggleSave = onToggleSaveQuickRead,
+                )
+            }
+        }
+
+        // Section 3: Deep Reads (<= 15 min max)
+        item(key = "deep_reads_header") {
+            Text(
+                text = "DEEP READS • ≤ 15 MIN EACH",
+                color = colors.inkSecondary,
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+            )
         }
 
         items(
@@ -263,18 +212,23 @@ private fun TodayRevealedFeed(
             ArticleCard(
                 article = article,
                 isSaved = article.id in savedIds,
-                onClick = { onOpenArticle(article) },
+                isOpened = article.id in openedIds,
+                onClick = { onOpenUrl(article.canonicalUrl, article.id) },
+                onShare = { onShareLink(article.title, article.canonicalUrl) },
                 onToggleSave = { onToggleSaveArticle(article) },
                 onFeedback = { fb -> onArticleFeedback(article.id, fb) },
             )
         }
 
+        // Section 4: Shipped Tools & Repos (Builder-First Radar)
         if (edition.aiPicks.isNotEmpty()) {
-            item(key = "ai_picks_group") {
-                AiPicksGroupCard(
+            item(key = "shipped_tools_group") {
+                ShippedToolsCard(
                     picks = edition.aiPicks,
                     savedIds = savedIds,
-                    onOpenUrl = onOpenAiPickUrl,
+                    openedIds = openedIds,
+                    onOpenUrl = { p -> onOpenUrl(p.canonicalUrl, p.id) },
+                    onShare = { p -> onShareLink(p.title, p.canonicalUrl) },
                     onToggleSave = onToggleSaveAiPick,
                 )
             }
@@ -337,71 +291,7 @@ private fun TodayRevealedFeed(
             )
         }
 
-        item(key = "daily_focus_strip") {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(colors.surface)
-                    .border(1.dp, colors.border, RoundedCornerShape(16.dp))
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Code,
-                        contentDescription = null,
-                        tint = colors.accent,
-                        modifier = Modifier
-                            .padding(top = 2.dp)
-                            .size(18.dp),
-                    )
-                    Column {
-                        Text(
-                            text = "DSA / COLLEGE ANCHOR",
-                            color = colors.inkSecondary,
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                        Text(
-                            text = edition.dsaAnchor,
-                            color = colors.inkPrimary,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
-                }
-                HorizontalDivider(color = colors.border)
-                Row(
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.DirectionsRun,
-                        contentDescription = null,
-                        tint = colors.accent,
-                        modifier = Modifier
-                            .padding(top = 2.dp)
-                            .size(18.dp),
-                    )
-                    Column {
-                        Text(
-                            text = "MOVEMENT CUE",
-                            color = colors.inkSecondary,
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                        Text(
-                            text = edition.exerciseCue,
-                            color = colors.inkPrimary,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
-                }
-            }
-        }
-
-        // Non-negotiable Finite Finish Endcap
+        // Finite Endcap
         item(key = "caught_up_endcap") {
             Column(
                 modifier = Modifier
@@ -426,7 +316,7 @@ private fun TodayRevealedFeed(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "No endless scroll. Close the app or knock out one Learn lesson.",
+                    text = "No endless scroll. Close the app or continue a Learn track.",
                     color = colors.inkSecondary,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -439,10 +329,7 @@ private fun TodayRevealedFeed(
                         contentColor = colors.accentOn,
                     ),
                 ) {
-                    Text(
-                        text = "Go to Learn",
-                        style = MaterialTheme.typography.titleSmall,
-                    )
+                    Text(text = "Go to Learn", style = MaterialTheme.typography.titleSmall)
                     Spacer(modifier = Modifier.width(6.dp))
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -457,14 +344,281 @@ private fun TodayRevealedFeed(
 }
 
 @Composable
+private fun DailyIntentionsCard(
+    goals: List<DailyGoal>,
+    yesterdayUnfinished: List<DailyGoal>,
+    suggestions: List<String>,
+    onAddGoal: (String) -> Unit,
+    onToggleGoal: (String) -> Unit,
+    onDeleteGoal: (String) -> Unit,
+    onCarryOver: () -> Unit,
+    onDismissCarryOver: () -> Unit,
+) {
+    val colors = DailySignalTheme.colors
+    val haptics = LocalHapticFeedback.current
+    var showAddInput by remember { mutableStateOf(false) }
+    var draftText by remember { mutableStateOf("") }
+    var suggestionIdx by remember { mutableStateOf(0) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(colors.surface)
+            .border(1.dp, colors.border, RoundedCornerShape(16.dp))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = "TODAY'S INTENTIONS (${goals.size}/3)",
+                color = colors.inkSecondary,
+                style = MaterialTheme.typography.labelSmall,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (goals.size < 3) {
+                    IconButton(
+                        onClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            val suggestion = suggestions[suggestionIdx % suggestions.size]
+                            suggestionIdx++
+                            onAddGoal(suggestion)
+                        },
+                        modifier = Modifier.size(32.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.AutoAwesome,
+                            contentDescription = "Suggest a goal",
+                            tint = colors.accent,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    IconButton(
+                        onClick = { showAddInput = !showAddInput },
+                        modifier = Modifier.size(32.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Add,
+                            contentDescription = "Add custom goal",
+                            tint = colors.inkPrimary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+            }
+        }
+
+        if (yesterdayUnfinished.isNotEmpty() && goals.size < 3) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(colors.surfaceSubtle)
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = "${yesterdayUnfinished.size} left from yesterday",
+                    color = colors.inkSecondary,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Row {
+                    TextButton(onClick = onCarryOver) {
+                        Text("Carry over", color = colors.accent, style = MaterialTheme.typography.labelMedium)
+                    }
+                    IconButton(onClick = onDismissCarryOver, modifier = Modifier.size(28.dp)) {
+                        Icon(
+                            imageVector = Icons.Outlined.Close,
+                            contentDescription = "Dismiss",
+                            tint = colors.inkSecondary,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                }
+            }
+        }
+
+        if (goals.isEmpty() && !showAddInput) {
+            Text(
+                text = "Tap + to write your 1–3 goals for today, or ✨ for a suggestion.",
+                color = colors.inkSecondary,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+
+        goals.forEach { goal ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (goal.isDone) colors.successBg else colors.surfaceSubtle)
+                    .clickable {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onToggleGoal(goal.id)
+                    }
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = if (goal.isDone) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
+                    contentDescription = null,
+                    tint = if (goal.isDone) colors.successInk else colors.accent,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = goal.text,
+                    color = if (goal.isDone) colors.successInk else colors.inkPrimary,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        textDecoration = if (goal.isDone) TextDecoration.LineThrough else TextDecoration.None,
+                    ),
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(
+                    onClick = { onDeleteGoal(goal.id) },
+                    modifier = Modifier.size(28.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Close,
+                        contentDescription = "Remove goal",
+                        tint = colors.inkSecondary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+        }
+
+        if (showAddInput && goals.size < 3) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedTextField(
+                    value = draftText,
+                    onValueChange = { draftText = it },
+                    placeholder = { Text("e.g., Solve 2 sliding window problems") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                Button(
+                    onClick = {
+                        if (draftText.isNotBlank()) {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onAddGoal(draftText)
+                            draftText = ""
+                            showAddInput = false
+                        }
+                    },
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colors.accent,
+                        contentColor = colors.accentOn,
+                    ),
+                ) {
+                    Text("Add")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickReadsGroupCard(
+    quickReads: List<QuickReadItem>,
+    savedIds: Set<String>,
+    openedIds: Set<String>,
+    onOpen: (QuickReadItem) -> Unit,
+    onShare: (QuickReadItem) -> Unit,
+    onToggleSave: (QuickReadItem) -> Unit,
+) {
+    val colors = DailySignalTheme.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(colors.surface)
+            .border(1.dp, colors.border, RoundedCornerShape(16.dp))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            text = "QUICK READS • UNDER 7 MIN",
+            color = colors.inkSecondary,
+            style = MaterialTheme.typography.labelSmall,
+        )
+        quickReads.forEachIndexed { idx, item ->
+            if (idx > 0) HorizontalDivider(color = colors.border)
+            val isOpened = item.id in openedIds
+            val isSaved = item.id in savedIds
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .alpha(if (isOpened) 0.72f else 1f)
+                    .clickable { onOpen(item) }
+                    .padding(vertical = 2.dp),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = item.title,
+                        color = colors.inkPrimary,
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontWeight = FontWeight.SemiBold,
+                        ),
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = buildString {
+                            append(item.sourceName)
+                            append(" • ${item.readTimeMin} min")
+                            if (isOpened) append(" • Opened ✓")
+                        },
+                        color = colors.inkSecondary,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+                Row {
+                    IconButton(onClick = { onShare(item) }, modifier = Modifier.size(34.dp)) {
+                        Icon(
+                            imageVector = Icons.Outlined.Share,
+                            contentDescription = "Share link",
+                            tint = colors.inkSecondary,
+                            modifier = Modifier.size(17.dp),
+                        )
+                    }
+                    IconButton(onClick = { onToggleSave(item) }, modifier = Modifier.size(34.dp)) {
+                        Icon(
+                            imageVector = if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                            contentDescription = if (isSaved) "Remove bookmark" else "Save",
+                            tint = if (isSaved) colors.accent else colors.inkSecondary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun ArticleCard(
     article: ArticleItem,
     isSaved: Boolean,
+    isOpened: Boolean,
     onClick: () -> Unit,
+    onShare: () -> Unit,
     onToggleSave: () -> Unit,
     onFeedback: (FeedbackState) -> Unit,
 ) {
     val colors = DailySignalTheme.colors
+    val haptics = LocalHapticFeedback.current
     val (pillLabel, pillBg, pillInk) = when (article.slot) {
         ArticleSlot.TECH_HISTORY -> Triple("Tech History", colors.slotTechBg, colors.slotTechInk)
         ArticleSlot.AI_ENG -> Triple("AI & Engineering", colors.slotAiBg, colors.slotAiInk)
@@ -478,10 +632,14 @@ private fun ArticleCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .alpha(if (isOpened) 0.78f else 1f)
             .clip(RoundedCornerShape(16.dp))
             .background(colors.surface)
             .border(1.dp, colors.border, RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
+            .clickable {
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onClick()
+            }
             .padding(16.dp),
     ) {
         Row(
@@ -490,11 +648,23 @@ private fun ArticleCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             SlotPill(label = pillLabel, background = pillBg, ink = pillInk)
-            Text(
-                text = "${article.readTimeMin} min read",
-                color = colors.inkSecondary,
-                style = MaterialTheme.typography.labelMedium,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (isOpened) {
+                    Text(
+                        text = "Opened ✓",
+                        color = colors.accent,
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+                Text(
+                    text = "${article.readTimeMin} min",
+                    color = colors.inkSecondary,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
         }
         Spacer(modifier = Modifier.height(10.dp))
         Text(
@@ -542,57 +712,84 @@ private fun ArticleCard(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.End,
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            IconButton(onClick = { onFeedback(FeedbackState.UP) }) {
-                Icon(
-                    imageVector = if (article.feedback == FeedbackState.UP) {
-                        Icons.Filled.ThumbUp
-                    } else {
-                        Icons.Outlined.ThumbUp
-                    },
-                    contentDescription = "Helpful",
-                    tint = if (article.feedback == FeedbackState.UP) {
-                        colors.accent
-                    } else {
-                        colors.inkSecondary
-                    },
-                    modifier = Modifier.size(18.dp),
-                )
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = colors.accentContainer,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.OpenInBrowser,
+                        contentDescription = null,
+                        tint = colors.accent,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = "Read original",
+                        color = colors.inkPrimary,
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
             }
-            IconButton(onClick = { onFeedback(FeedbackState.DOWN) }) {
-                Icon(
-                    imageVector = if (article.feedback == FeedbackState.DOWN) {
-                        Icons.Filled.ThumbDown
-                    } else {
-                        Icons.Outlined.ThumbDown
-                    },
-                    contentDescription = "Less like this",
-                    tint = if (article.feedback == FeedbackState.DOWN) {
-                        colors.inkPrimary
-                    } else {
-                        colors.inkSecondary
-                    },
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-            IconButton(onClick = onToggleSave) {
-                Icon(
-                    imageVector = if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                    contentDescription = if (isSaved) "Remove bookmark" else "Save",
-                    tint = if (isSaved) colors.accent else colors.inkSecondary,
-                    modifier = Modifier.size(20.dp),
-                )
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { onFeedback(FeedbackState.UP) }, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        imageVector = if (article.feedback == FeedbackState.UP) {
+                            Icons.Filled.ThumbUp
+                        } else {
+                            Icons.Outlined.ThumbUp
+                        },
+                        contentDescription = "Helpful",
+                        tint = if (article.feedback == FeedbackState.UP) colors.accent else colors.inkSecondary,
+                        modifier = Modifier.size(17.dp),
+                    )
+                }
+                IconButton(onClick = { onFeedback(FeedbackState.DOWN) }, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        imageVector = if (article.feedback == FeedbackState.DOWN) {
+                            Icons.Filled.ThumbDown
+                        } else {
+                            Icons.Outlined.ThumbDown
+                        },
+                        contentDescription = "Less like this",
+                        tint = if (article.feedback == FeedbackState.DOWN) colors.inkPrimary else colors.inkSecondary,
+                        modifier = Modifier.size(17.dp),
+                    )
+                }
+                IconButton(onClick = onShare, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        imageVector = Icons.Outlined.Share,
+                        contentDescription = "Share link",
+                        tint = colors.inkSecondary,
+                        modifier = Modifier.size(17.dp),
+                    )
+                }
+                IconButton(onClick = onToggleSave, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        imageVector = if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                        contentDescription = if (isSaved) "Remove bookmark" else "Save",
+                        tint = if (isSaved) colors.accent else colors.inkSecondary,
+                        modifier = Modifier.size(19.dp),
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun AiPicksGroupCard(
+private fun ShippedToolsCard(
     picks: List<AiPickItem>,
     savedIds: Set<String>,
-    onOpenUrl: (String) -> Unit,
+    openedIds: Set<String>,
+    onOpenUrl: (AiPickItem) -> Unit,
+    onShare: (AiPickItem) -> Unit,
     onToggleSave: (AiPickItem) -> Unit,
 ) {
     val colors = DailySignalTheme.colors
@@ -606,16 +803,18 @@ private fun AiPicksGroupCard(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            text = "BUILDER-FIRST AI PICKS",
+            text = "SHIPPED TOOLS & REPOS",
             color = colors.inkSecondary,
             style = MaterialTheme.typography.labelSmall,
         )
         picks.forEachIndexed { index, pick ->
             if (index > 0) HorizontalDivider(color = colors.border)
+            val isOpened = pick.id in openedIds
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onOpenUrl(pick.canonicalUrl) },
+                    .alpha(if (isOpened) 0.72f else 1f)
+                    .clickable { onOpenUrl(pick) },
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top,
             ) {
@@ -623,9 +822,7 @@ private fun AiPicksGroupCard(
                     Text(
                         text = pick.title,
                         color = colors.inkPrimary,
-                        style = MaterialTheme.typography.titleSmall.copy(
-                            fontWeight = FontWeight.SemiBold,
-                        ),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
@@ -634,14 +831,24 @@ private fun AiPicksGroupCard(
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                IconButton(onClick = { onToggleSave(pick) }) {
-                    val isSaved = pick.id in savedIds
-                    Icon(
-                        imageVector = if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                        contentDescription = if (isSaved) "Remove AI Pick" else "Save AI Pick",
-                        tint = if (isSaved) colors.accent else colors.inkSecondary,
-                        modifier = Modifier.size(18.dp),
-                    )
+                Row {
+                    IconButton(onClick = { onShare(pick) }, modifier = Modifier.size(34.dp)) {
+                        Icon(
+                            imageVector = Icons.Outlined.Share,
+                            contentDescription = "Share link",
+                            tint = colors.inkSecondary,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                    IconButton(onClick = { onToggleSave(pick) }, modifier = Modifier.size(34.dp)) {
+                        val isSaved = pick.id in savedIds
+                        Icon(
+                            imageVector = if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                            contentDescription = if (isSaved) "Remove" else "Save",
+                            tint = if (isSaved) colors.accent else colors.inkSecondary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
                 }
             }
         }

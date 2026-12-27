@@ -13,7 +13,11 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
 from agent_engine.extractor import ExtractionError, fetch_and_extract_article
-from agent_engine.feeds import load_evergreen_candidates, parse_feed_entries
+from agent_engine.feeds import (
+    fetch_show_hn_picks,
+    load_evergreen_candidates,
+    parse_feed_entries,
+)
 from agent_engine.schemas import ArticleSlot
 
 ToolHandler = Callable[[dict[str, Any]], dict[str, Any]]
@@ -176,6 +180,15 @@ def build_default_tool_registry(
             "candidates": [c.model_dump(mode="json") for c in candidates],
         }
 
+    def fetch_show_hn_tool(args: dict[str, Any]) -> dict[str, Any]:
+        limit = int(args.get("limit") or 3)
+
+        def _do(client: httpx.Client) -> dict[str, Any]:
+            picks = fetch_show_hn_picks(client, limit=max(1, min(limit, 5)))
+            return {"ok": True, "picks": picks}
+
+        return _with_client(_do)
+
     registry.register(
         ToolSpec(
             name="fetch_rss_feed",
@@ -230,5 +243,16 @@ def build_default_tool_registry(
             input_schema={"type": "object", "properties": {}},
         ),
         fetch_evergreen_candidates,
+    )
+    registry.register(
+        ToolSpec(
+            name="fetch_show_hn_picks",
+            description="Fetch fresh shipped tools and repos from Hacker News Show HN.",
+            input_schema={
+                "type": "object",
+                "properties": {"limit": {"type": "integer"}},
+            },
+        ),
+        fetch_show_hn_tool,
     )
     return registry

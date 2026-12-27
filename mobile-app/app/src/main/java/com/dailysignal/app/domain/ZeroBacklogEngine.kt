@@ -67,6 +67,28 @@ object ZeroBacklogEngine {
         return track.copy(isPaused = !track.isPaused)
     }
 
+    /** Voluntary forward navigation when the user wants to read the next lesson immediately. */
+    fun advanceToNextLesson(track: LearningTrack): LearningTrack {
+        if (track.lessons.isEmpty() || track.currentIndex >= track.lessons.lastIndex) {
+            return track
+        }
+        return track.copy(
+            currentIndex = track.currentIndex + 1,
+            completedOnDate = null,
+        )
+    }
+
+    /** Voluntary backward navigation to revisit the previous lesson in the series. */
+    fun goToPreviousLesson(track: LearningTrack): LearningTrack {
+        if (track.lessons.isEmpty() || track.currentIndex <= 0) {
+            return track
+        }
+        return track.copy(
+            currentIndex = track.currentIndex - 1,
+            completedOnDate = null,
+        )
+    }
+
     fun isCompletedToday(track: LearningTrack, today: String): Boolean {
         return track.completedOnDate == today
     }

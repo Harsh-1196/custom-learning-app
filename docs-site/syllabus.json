@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0.0",
-  "generated_at": "2026-12-27T09:12:26.703011Z",
+  "schema_version": "1.1.0",
+  "generated_at": "2026-12-27T10:04:08.542410Z",
   "tracks": [
     {
       "id": "llm-inference",

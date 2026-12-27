@@ -36,6 +36,8 @@ from agent_engine.feeds import (
 )
 from agent_engine.llm_client import LLMClient, LLMClientError
 from agent_engine.schemas import (
+    MAX_DEEP_READ_MIN,
+    MAX_QUICK_READ_MIN,
     MAX_TAKEAWAY_CHARS,
     SCHEMA_VERSION,
     AiPickItem,
@@ -50,6 +52,7 @@ from agent_engine.schemas import (
     HistoryHighlight,
     LoopRunReport,
     MakerSpark,
+    QuickReadItem,
 )
 
 MAX_RETRIES = 3
@@ -216,6 +219,16 @@ def _is_transient_error(exc: ExtractionError) -> bool:
     return "timed out" in lower or "http request failed" in lower
 
 
+def _best_title(extracted_title: str | None, candidate: CandidateArticle) -> str:
+    """Use extracted headline unless missing or identical to the site/author name."""
+    if not extracted_title:
+        return candidate.title
+    cleaned = extracted_title.strip()
+    if not cleaned or cleaned.lower() == candidate.source_name.strip().lower():
+        return candidate.title
+    return cleaned
+
+
 def _cached_extract(
     url: str,
     extract_fn: ExtractFn,
@@ -348,6 +361,15 @@ def validate_and_hydrate_draft(
             )
             continue
 
+        # Enforce hard 15-minute ceiling on Deep Reads.
+        if extracted.read_time_min > MAX_DEEP_READ_MIN:
+            errors.append(
+                f"Slot {entry.slot.value}: candidate_url {canonical} is too long "
+                f"({extracted.read_time_min} min > max {MAX_DEEP_READ_MIN} min). "
+                "Swap to a shorter original article."
+            )
+            continue
+
         # Verify zero paraphrasing in lead_excerpt.
         if not is_verbatim_excerpt(entry.lead_excerpt, extracted.verbatim_body_md):
             errors.append(
@@ -361,7 +383,7 @@ def validate_and_hydrate_draft(
             ArticleItem(
                 id=f"{date_key}-{entry.slot.value.lower()}-{hash_url(canonical)[:8]}",
                 slot=entry.slot,
-                title=extracted.title or candidate.title,
+                title=_best_title(extracted.title, candidate),
                 author=extracted.author or candidate.author,
                 source_name=candidate.source_name,
                 canonical_url=canonical,
@@ -402,6 +424,51 @@ def validate_and_hydrate_draft(
         exercise_cue=draft.exercise_cue,
         generated_at=datetime.now(UTC),
     )
+
+
+def select_quick_reads(
+    *,
+    date_key: str,
+    candidates: list[CandidateArticle],
+    exclude_urls: set[str],
+    extract_fn: ExtractFn,
+    extraction_cache: dict[str, ExtractionResult | ExtractionError] | None = None,
+    max_items: int = 3,
+) -> list[QuickReadItem]:
+    """Deterministically pick up to 3 unseen original Quick Reads strictly under 7 minutes."""
+    cache = extraction_cache if extraction_cache is not None else {}
+    excluded = {canonicalize_url(u) for u in exclude_urls}
+    seen_here: set[str] = set()
+    quick: list[QuickReadItem] = []
+
+    for cand in candidates:
+        canonical = canonicalize_url(cand.canonical_url)
+        if canonical in excluded or canonical in seen_here:
+            continue
+        try:
+            extracted = _cached_extract(canonical, extract_fn, cache)
+        except ExtractionError:
+            continue
+        if not (1 <= extracted.read_time_min <= MAX_QUICK_READ_MIN):
+            continue
+        seen_here.add(canonical)
+        quick.append(
+            QuickReadItem(
+                id=f"{date_key}-quick-{hash_url(canonical)[:8]}",
+                title=_best_title(extracted.title, cand),
+                author=extracted.author or cand.author,
+                source_name=cand.source_name,
+                canonical_url=canonical,
+                lead_excerpt=extract_default_lead_excerpt(
+                    extracted.verbatim_body_md, max_chars=180
+                ),
+                read_time_min=extracted.read_time_min,
+                content_sha256=extracted.content_sha256,
+            )
+        )
+        if len(quick) >= max_items:
+            break
+    return quick
 
 
 def _build_offline_evergreen_article(
@@ -467,11 +534,13 @@ def assemble_fallback_edition(
                 extracted = _cached_extract(cand.canonical_url, extract_fn, cache)
             except ExtractionError:
                 continue
+            if extracted.read_time_min > MAX_DEEP_READ_MIN:
+                continue
             used_urls.add(cand.canonical_url)
             chosen = ArticleItem(
                 id=f"{date_key}-{slot.value.lower()}-{hash_url(cand.canonical_url)[:8]}",
                 slot=slot,
-                title=extracted.title or cand.title,
+                title=_best_title(extracted.title, cand),
                 author=extracted.author or cand.author,
                 source_name=cand.source_name,
                 canonical_url=cand.canonical_url,
@@ -517,12 +586,23 @@ def assemble_fallback_edition(
     dsa_anchors: list[str] = list(catalog["dsa_anchors"])
     exercise_cues: list[str] = list(catalog["exercise_cues"])
 
+    # Attach deterministic Quick Reads (< 7 min) avoiding duplicates with Deep Reads.
+    quick_reads = select_quick_reads(
+        date_key=date_key,
+        candidates=candidates,
+        exclude_urls={a.canonical_url for a in articles},
+        extract_fn=extract_fn,
+        extraction_cache=cache,
+        max_items=3,
+    )
+
     return DailyEdition(
         schema_version=SCHEMA_VERSION,
         date_key=date_key,
         status=EditionStatus.FALLBACK,
         is_revealed=False,
         articles=articles,
+        quick_reads=quick_reads,
         ai_picks=ai_picks,
         history_highlight=history_highlight,
         maker_spark=maker_spark,

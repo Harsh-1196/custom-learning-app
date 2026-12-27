@@ -57,21 +57,48 @@ class DailySignalDbHelper(context: Context) :
             )
             """.trimIndent(),
         )
+        createV2Tables(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // v1 baseline; future schema bumps use explicit migrations.
+        if (oldVersion < 2) {
+            createV2Tables(db)
+        }
+    }
+
+    private fun createV2Tables(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS opened_articles (
+                article_id TEXT PRIMARY KEY,
+                opened_at INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS daily_goals (
+                id TEXT PRIMARY KEY,
+                date_key TEXT NOT NULL,
+                text TEXT NOT NULL,
+                is_done INTEGER NOT NULL DEFAULT 0,
+                sort_order INTEGER NOT NULL DEFAULT 0
+            )
+            """.trimIndent(),
+        )
     }
 
     companion object {
         const val DB_NAME = "daily_signal.db"
-        const val DB_VERSION = 1
+        const val DB_VERSION = 2
 
         const val TABLE_EDITIONS = "editions"
         const val TABLE_TRACKS = "learning_tracks"
         const val TABLE_SAVED = "saved_items"
         const val TABLE_FEEDBACK = "article_feedback"
         const val TABLE_META = "app_meta"
+        const val TABLE_OPENED = "opened_articles"
+        const val TABLE_GOALS = "daily_goals"
 
         const val META_LAST_EVALUATED_DATE = "last_evaluated_date"
         const val META_THEME_MODE = "theme_mode"

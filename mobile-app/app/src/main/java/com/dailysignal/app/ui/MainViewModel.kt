@@ -9,10 +9,12 @@ import com.dailysignal.app.data.model.AiPickItem
 import com.dailysignal.app.data.model.ArticleItem
 import com.dailysignal.app.data.model.ArticleSlot
 import com.dailysignal.app.data.model.DailyEdition
+import com.dailysignal.app.data.model.DailyGoal
 import com.dailysignal.app.data.model.EditionStatus
 import com.dailysignal.app.data.model.FeedbackState
 import com.dailysignal.app.data.model.LearningTrack
 import com.dailysignal.app.data.model.LessonItem
+import com.dailysignal.app.data.model.QuickReadItem
 import com.dailysignal.app.data.model.ReaderFontSize
 import com.dailysignal.app.data.model.ReaderPayload
 import com.dailysignal.app.data.model.SavedFilter
@@ -47,6 +49,10 @@ class MainViewModel(
     val tracks: StateFlow<List<LearningTrack>> = repository.tracks
     val savedItems: StateFlow<List<SavedItem>> = repository.savedItems
     val preferences: StateFlow<UserPreferences> = repository.preferences
+    val openedIds: StateFlow<Set<String>> = repository.openedIds
+    val todayGoals: StateFlow<List<DailyGoal>> = repository.todayGoals
+    val yesterdayUnfinishedGoals: StateFlow<List<DailyGoal>> =
+        repository.yesterdayUnfinishedGoals
 
     private val _selectedTab = MutableStateFlow(AppTab.TODAY)
     val selectedTab: StateFlow<AppTab> = _selectedTab.asStateFlow()
@@ -125,6 +131,14 @@ class MainViewModel(
 
     fun toggleSaveArticle(article: ArticleItem) {
         repository.toggleSaveArticle(article)
+    }
+
+    fun toggleSaveQuickRead(item: QuickReadItem) {
+        repository.toggleSaveQuickRead(item)
+    }
+
+    fun markArticleOpened(id: String) {
+        repository.markArticleOpened(id)
     }
 
     fun toggleSaveAiPick(pick: AiPickItem) {
@@ -223,6 +237,51 @@ class MainViewModel(
 
     fun toggleTrackPaused(trackId: String) {
         repository.toggleTrackPaused(trackId)
+    }
+
+    fun advanceTrackLesson(trackId: String) {
+        repository.advanceTrackLesson(trackId)
+        // If the reader is open for this track, seamlessly load the next lesson!
+        val active = _activeReader.value
+        if (active?.savedType == SavedItemType.LESSON && active.trackId == trackId) {
+            val updated = tracks.value.firstOrNull { it.id == trackId } ?: return
+            val nextLesson = updated.lessons.getOrNull(updated.currentIndex) ?: return
+            openLessonInReader(updated, nextLesson)
+        }
+    }
+
+    fun previousTrackLesson(trackId: String) {
+        repository.previousTrackLesson(trackId)
+        val active = _activeReader.value
+        if (active?.savedType == SavedItemType.LESSON && active.trackId == trackId) {
+            val updated = tracks.value.firstOrNull { it.id == trackId } ?: return
+            val prevLesson = updated.lessons.getOrNull(updated.currentIndex) ?: return
+            openLessonInReader(updated, prevLesson)
+        }
+    }
+
+    fun addDailyGoal(text: String) {
+        repository.addDailyGoal(_todayDate.value, text)
+    }
+
+    fun toggleDailyGoal(id: String) {
+        repository.toggleDailyGoal(id)
+    }
+
+    fun updateDailyGoal(id: String, text: String) {
+        repository.updateDailyGoal(id, text)
+    }
+
+    fun deleteDailyGoal(id: String) {
+        repository.deleteDailyGoal(id)
+    }
+
+    fun carryOverYesterdayGoals() {
+        repository.carryOverYesterdayGoals(_todayDate.value)
+    }
+
+    fun dismissYesterdayGoals() {
+        repository.dismissYesterdayGoals()
     }
 
     fun openSyllabus(trackId: String) {

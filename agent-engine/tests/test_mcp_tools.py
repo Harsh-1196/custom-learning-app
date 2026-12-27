@@ -19,6 +19,7 @@ def test_registry_lists_all_four_tools() -> None:
         "fetch_article_verbatim",
         "fetch_github_repo_markdown_list",
         "fetch_evergreen_candidates",
+        "fetch_show_hn_picks",
     }
 
 

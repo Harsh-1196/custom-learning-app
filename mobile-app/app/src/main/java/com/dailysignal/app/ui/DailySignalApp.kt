@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dailysignal.app.data.model.SavedItemType
@@ -51,6 +52,9 @@ fun DailySignalApp(viewModel: MainViewModel) {
     val edition by viewModel.edition.collectAsStateWithLifecycle()
     val tracks by viewModel.tracks.collectAsStateWithLifecycle()
     val savedItems by viewModel.savedItems.collectAsStateWithLifecycle()
+    val openedIds by viewModel.openedIds.collectAsStateWithLifecycle()
+    val todayGoals by viewModel.todayGoals.collectAsStateWithLifecycle()
+    val yesterdayGoals by viewModel.yesterdayUnfinishedGoals.collectAsStateWithLifecycle()
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val savedFilter by viewModel.savedFilter.collectAsStateWithLifecycle()
     val activeReader by viewModel.activeReader.collectAsStateWithLifecycle()
@@ -82,13 +86,31 @@ fun DailySignalApp(viewModel: MainViewModel) {
                 onBack = { viewModel.closeReader() },
                 onCycleFontSize = { viewModel.cycleReaderFontSize() },
                 onToggleSave = { viewModel.toggleSaveFromReader(readerPayload) },
-                onOpenOriginalUrl = { url -> openExternalUrl(context, url) },
+                onOpenOriginalUrl = { url -> openInCustomTab(context, url, colors.surface.toArgb()) },
                 onToggleLessonComplete = if (
                     readerPayload.savedType == SavedItemType.LESSON &&
                     matchingTrack != null &&
                     !matchingTrack.isPaused
                 ) {
                     { viewModel.toggleTrackLessonComplete(matchingTrack.id) }
+                } else {
+                    null
+                },
+                onPreviousLesson = if (
+                    readerPayload.savedType == SavedItemType.LESSON &&
+                    matchingTrack != null &&
+                    matchingTrack.currentIndex > 0
+                ) {
+                    { viewModel.previousTrackLesson(matchingTrack.id) }
+                } else {
+                    null
+                },
+                onNextLesson = if (
+                    readerPayload.savedType == SavedItemType.LESSON &&
+                    matchingTrack != null &&
+                    matchingTrack.currentIndex < matchingTrack.lessons.lastIndex
+                ) {
+                    { viewModel.advanceTrackLesson(matchingTrack.id) }
                 } else {
                     null
                 },
@@ -160,13 +182,24 @@ fun DailySignalApp(viewModel: MainViewModel) {
                     AppTab.TODAY -> TodayScreen(
                         edition = edition,
                         savedIds = savedIds,
+                        openedIds = openedIds,
+                        todayGoals = todayGoals,
+                        yesterdayUnfinishedGoals = yesterdayGoals,
                         currentBookOverride = preferences.currentBookTitle,
-                        onRevealClick = { viewModel.revealTodayEdition() },
-                        onOpenArticle = { viewModel.openArticleInReader(it) },
+                        onOpenUrl = { url, id ->
+                            if (id != null) viewModel.markArticleOpened(id)
+                            openInCustomTab(context, url, colors.surface.toArgb())
+                        },
+                        onShareLink = { title, url -> shareLink(context, title, url) },
                         onToggleSaveArticle = { viewModel.toggleSaveArticle(it) },
+                        onToggleSaveQuickRead = { viewModel.toggleSaveQuickRead(it) },
                         onArticleFeedback = { id, fb -> viewModel.setArticleFeedback(id, fb) },
-                        onOpenAiPickUrl = { url -> openExternalUrl(context, url) },
                         onToggleSaveAiPick = { viewModel.toggleSaveAiPick(it) },
+                        onAddGoal = { viewModel.addDailyGoal(it) },
+                        onToggleGoal = { viewModel.toggleDailyGoal(it) },
+                        onDeleteGoal = { viewModel.deleteDailyGoal(it) },
+                        onCarryOverYesterdayGoals = { viewModel.carryOverYesterdayGoals() },
+                        onDismissYesterdayGoals = { viewModel.dismissYesterdayGoals() },
                         onNavigateToLearn = { viewModel.selectTab(AppTab.LEARN) },
                     )
 
@@ -180,6 +213,7 @@ fun DailySignalApp(viewModel: MainViewModel) {
                         },
                         onToggleComplete = { trackId -> viewModel.toggleTrackLessonComplete(trackId) },
                         onTogglePause = { trackId -> viewModel.toggleTrackPaused(trackId) },
+                        onNextLesson = { trackId -> viewModel.advanceTrackLesson(trackId) },
                         onViewSyllabus = { trackId -> viewModel.openSyllabus(trackId) },
                     )
 
@@ -188,10 +222,10 @@ fun DailySignalApp(viewModel: MainViewModel) {
                         selectedFilter = savedFilter,
                         onSelectFilter = { viewModel.selectSavedFilter(it) },
                         onOpenSavedItem = { item ->
-                            if (item.verbatimBodyMd != null) {
+                            if (!item.verbatimBodyMd.isNullOrBlank()) {
                                 viewModel.openSavedInReader(item)
                             } else {
-                                openExternalUrl(context, item.canonicalUrl)
+                                openInCustomTab(context, item.canonicalUrl, colors.surface.toArgb())
                             }
                         },
                         onRemoveSavedItem = { id -> viewModel.removeSavedItem(id) },
@@ -222,20 +256,5 @@ fun DailySignalApp(viewModel: MainViewModel) {
                 onDismiss = { viewModel.closeSyllabus() },
             )
         }
-    }
-}
-
-private fun openExternalUrl(context: Context, url: String) {
-    val trimmed = url.trim()
-    if (!trimmed.startsWith("http://", ignoreCase = true) &&
-        !trimmed.startsWith("https://", ignoreCase = true)
-    ) {
-        return
-    }
-    runCatching {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(trimmed)).apply {
-            addCategory(Intent.CATEGORY_BROWSABLE)
-        }
-        context.startActivity(intent)
     }
 }

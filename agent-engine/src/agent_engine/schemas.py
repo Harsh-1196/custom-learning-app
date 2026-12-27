@@ -16,7 +16,9 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"
+MAX_DEEP_READ_MIN = 15
+MAX_QUICK_READ_MIN = 6
 
 _DATE_KEY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -72,8 +74,8 @@ class ArticleItem(BaseModel):
     canonical_url: str = Field(min_length=1)
     lead_excerpt: str = Field(min_length=1)
     takeaway_note: str | None = None
-    read_time_min: int = Field(ge=1)
-    verbatim_body_md: str = Field(min_length=1)
+    read_time_min: int = Field(ge=1, le=MAX_DEEP_READ_MIN)
+    verbatim_body_md: str = ""
     content_sha256: str
     curation_score: float | None = Field(default=None, ge=0.0, le=10.0)
     is_saved: bool = False
@@ -106,6 +108,34 @@ class ArticleItem(BaseModel):
                     f"takeaway_note exceeds {MAX_TAKEAWAY_CHARS} chars ({len(cleaned)})"
                 )
         return self
+
+
+class QuickReadItem(BaseModel):
+    """Short original read strictly under 7 minutes (1-6 min) for Today Quick Reads."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(min_length=1)
+    title: str = Field(min_length=1)
+    author: str | None = None
+    source_name: str = Field(min_length=1)
+    canonical_url: str = Field(min_length=1)
+    lead_excerpt: str = Field(min_length=1)
+    read_time_min: int = Field(ge=1, le=MAX_QUICK_READ_MIN)
+    content_sha256: str
+    is_saved: bool = False
+
+    @field_validator("canonical_url")
+    @classmethod
+    def _check_quick_url(cls, value: str) -> str:
+        return _validate_http_url(value)
+
+    @field_validator("content_sha256")
+    @classmethod
+    def _check_quick_sha256(cls, value: str) -> str:
+        if not _SHA256_RE.match(value):
+            raise ValueError(f"content_sha256 must be 64 lowercase hex chars, got {value!r}")
+        return value
 
 
 class AiPickItem(BaseModel):
@@ -175,6 +205,7 @@ class DailyEdition(BaseModel):
     status: EditionStatus
     is_revealed: bool = False
     articles: list[ArticleItem]
+    quick_reads: list[QuickReadItem] = Field(default_factory=list)
     ai_picks: list[AiPickItem]
     history_highlight: HistoryHighlight
     maker_spark: MakerSpark | None = None
@@ -203,6 +234,13 @@ class DailyEdition(BaseModel):
         urls = [article.canonical_url for article in self.articles]
         if len(set(urls)) != 3:
             raise ValueError("DailyEdition articles must have 3 distinct canonical URLs")
+        if len(self.quick_reads) > 3:
+            raise ValueError(
+                f"DailyEdition must contain at most 3 quick_reads, got {len(self.quick_reads)}"
+            )
+        quick_urls = [q.canonical_url for q in self.quick_reads]
+        if len(set(quick_urls)) != len(quick_urls):
+            raise ValueError("DailyEdition quick_reads must have distinct canonical URLs")
         if not (2 <= len(self.ai_picks) <= 3):
             raise ValueError(f"DailyEdition must contain 2 to 3 ai_picks, got {len(self.ai_picks)}")
         return self

@@ -41,23 +41,18 @@ DEFAULT_RSS_FEEDS: tuple[FeedSource, ...] = (
         slot_hint=ArticleSlot.STARTUP_PROD,
     ),
     FeedSource(
-        name="James Clear",
-        url="https://jamesclear.com/feed",
-        slot_hint=ArticleSlot.STARTUP_PROD,
+        name="Julia Evans",
+        url="https://jvns.ca/atom.xml",
+        slot_hint=ArticleSlot.AI_ENG,
     ),
     FeedSource(
-        name="Lil'Log",
-        url="https://lilianweng.github.io/index.xml",
+        name="Simon Willison TIL",
+        url="https://til.simonwillison.net/tils.atom",
         slot_hint=ArticleSlot.AI_ENG,
     ),
     FeedSource(
         name="Hugging Face Blog",
         url="https://huggingface.co/blog/feed.xml",
-        slot_hint=ArticleSlot.AI_ENG,
-    ),
-    FeedSource(
-        name="Simon Willison",
-        url="https://simonwillison.net/atom/everything/",
         slot_hint=ArticleSlot.AI_ENG,
     ),
     FeedSource(
@@ -211,6 +206,58 @@ def parse_feed_entries(
             )
         )
     return results
+
+
+def fetch_show_hn_picks(
+    http_client: httpx.Client,
+    limit: int = 3,
+) -> list[dict[str, str]]:
+    """Fetch fresh shipped tools/repos from Hacker News Show HN (silent empty list on failure)."""
+    api_url = "https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&hitsPerPage=15"
+    try:
+        response = http_client.get(
+            api_url,
+            follow_redirects=True,
+            headers={
+                "User-Agent": "DailySignalBot/1.1 (+https://github.com/Harsh-1196/custom-learning-app)"
+            },
+        )
+        if response.status_code != 200:
+            return []
+        hits = response.json().get("hits", [])
+    except (httpx.HTTPError, ValueError, TypeError) as exc:
+        logger.warning("Skipping Show HN picks: %s", exc)
+        return []
+
+    picks: list[dict[str, str]] = []
+    seen_urls: set[str] = set()
+    for hit in hits:
+        raw_url = str(hit.get("url") or "").strip()
+        raw_title = str(hit.get("title") or "").strip()
+        object_id = str(hit.get("objectID") or "").strip()
+        if not raw_url or not raw_title or not raw_url.startswith(("http://", "https://")):
+            continue
+        canonical = canonicalize_url(raw_url)
+        if canonical in seen_urls:
+            continue
+        seen_urls.add(canonical)
+        clean_title = raw_title.removeprefix("Show HN:").removeprefix("Show HN").strip(" -:")
+        if not clean_title:
+            continue
+        source = "GitHub" if "github.com" in canonical.lower() else "Show HN"
+        picks.append(
+            {
+                "id": f"pick-hn-{object_id or hash_url(canonical)[:8]}",
+                "title": clean_title[:100],
+                "source_name": source,
+                "canonical_url": canonical,
+                "what_it_is": f"Shipped on {source} by a builder community member.",
+                "why_it_matters": "Fresh real-world project worth inspecting directly.",
+            }
+        )
+        if len(picks) >= limit:
+            break
+    return picks
 
 
 def fetch_candidates(

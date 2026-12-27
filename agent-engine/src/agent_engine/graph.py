@@ -48,11 +48,13 @@ from agent_engine.loop import (
     assemble_fallback_edition,
     build_system_prompt,
     build_user_prompt,
+    select_quick_reads,
     should_include_maker_spark,
     validate_and_hydrate_draft,
 )
 from agent_engine.mcp_tools import MCPToolRegistry, build_default_tool_registry
 from agent_engine.schemas import (
+    AiPickItem,
     ArticleCritique,
     ArticleSlot,
     CandidateArticle,
@@ -536,9 +538,36 @@ def build_editorial_graph(
                         article.canonical_url,
                         "content_sha256 mismatch at publish gate (tampered body detected)",
                     )
-            seen_store.mark_seen([a.canonical_url for a in edition.articles], edition.date_key)
+            # Deterministically populate up to 3 Quick Reads (< 7 min).
+            pool = [
+                CandidateArticle.model_validate(item)
+                for item in state.get("candidates", [])
+            ]
+            quick_reads = select_quick_reads(
+                date_key=edition.date_key,
+                candidates=pool,
+                exclude_urls={a.canonical_url for a in edition.articles},
+                extract_fn=extract_fn,
+                extraction_cache=extraction_cache,
+                max_items=3,
+            )
+            # Opportunistically attach live Show HN picks when running against real feeds.
+            ai_picks = edition.ai_picks
+            if injected_candidates is None:
+                hn_res = registry.call_tool("fetch_show_hn_picks", {"limit": 3})
+                if hn_res.get("ok") and len(hn_res.get("picks", [])) >= 2:
+                    ai_picks = [AiPickItem.model_validate(p) for p in hn_res["picks"][:3]]
+
+            final_edition = edition.model_copy(
+                update={"quick_reads": quick_reads, "ai_picks": ai_picks}
+            )
+            seen_store.mark_seen(
+                [a.canonical_url for a in final_edition.articles]
+                + [q.canonical_url for q in final_edition.quick_reads],
+                final_edition.date_key,
+            )
             return {
-                "final_edition_json": edition.model_dump_json(),
+                "final_edition_json": final_edition.model_dump_json(),
                 "used_fallback": False,
             }
 
