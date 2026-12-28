@@ -7,7 +7,7 @@ import json
 import os
 import sys
 from collections.abc import Sequence
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -30,8 +30,20 @@ from agent_engine.feeds import (
 )
 from agent_engine.graph import run_editorial_graph
 from agent_engine.llm_client import GroqClient, LLMClient, LLMClientError, LLMResponse
-from agent_engine.loop import MAX_RETRIES, run_curation_loop, should_include_maker_spark
-from agent_engine.schemas import ArticleSlot, CandidateArticle, LoopRunReport
+from agent_engine.loop import (
+    MAX_RETRIES,
+    assemble_fallback_edition,
+    run_curation_loop,
+    should_include_maker_spark,
+)
+from agent_engine.schemas import (
+    SCHEMA_VERSION,
+    ArticleSlot,
+    CandidateArticle,
+    DailyEdition,
+    EditionsPool,
+    LoopRunReport,
+)
 
 _FIXTURES_DIR = Path(__file__).resolve().parents[2] / "tests" / "fixtures"
 
@@ -538,11 +550,98 @@ def _cmd_build_syllabus(args: argparse.Namespace) -> int:
     return 0
 
 
+def _build_editions_pool(
+    *,
+    primary_edition: DailyEdition,
+    date_key: str,
+    offline_fixtures: bool,
+    pool_size: int = 3,
+) -> EditionsPool:
+    """Build 3 distinct editions for the Today Refresh button."""
+    editions: list[DailyEdition] = [primary_edition]
+    used_urls: set[str] = {
+        canonicalize_url(a.canonical_url) for a in primary_edition.articles
+    } | {canonicalize_url(q.canonical_url) for q in primary_edition.quick_reads}
+
+    base_date = datetime.strptime(date_key, "%Y-%m-%d")
+
+    if offline_fixtures:
+        candidates, extracted = _offline_fixture_bundle()
+        offline_bodies = {url: res.verbatim_body_md for url, res in extracted.items()}
+
+        def _offline_extract(url: str) -> ExtractionResult:
+            canonical = canonicalize_url(url)
+            if canonical not in extracted:
+                raise ExtractionError(canonical, "Unavailable in offline fixtures")
+            return extracted[canonical]
+
+        for offset in range(1, pool_size):
+            alt_date = (base_date - timedelta(days=offset)).strftime("%Y-%m-%d")
+            alt = assemble_fallback_edition(
+                date_key=alt_date,
+                candidates=candidates,
+                extract_fn=_offline_extract,
+                offline_fallback_bodies=offline_bodies,
+            )
+            compact_articles = [
+                a.model_copy(update={"verbatim_body_md": ""}) for a in alt.articles
+            ]
+            editions.append(alt.model_copy(update={"articles": compact_articles}))
+    else:
+        with httpx.Client(timeout=8.0) as http_client:
+            pool_seen = SeenStore()
+            pool_seen.mark_seen(list(used_urls), date_key)
+            all_candidates = fetch_candidates(
+                seen_store=pool_seen,
+                http_client=http_client,
+                include_live_feeds=True,
+                max_per_slot=10,
+            )
+            cache: dict[str, ExtractionResult | ExtractionError] = {}
+
+            def _live_extract(url: str) -> ExtractionResult:
+                return fetch_and_extract_article(url, http_client=http_client)
+
+            for offset in range(1, pool_size):
+                alt_date = (base_date - timedelta(days=offset)).strftime("%Y-%m-%d")
+                unseen_cands = [
+                    c for c in all_candidates if canonicalize_url(c.canonical_url) not in used_urls
+                ]
+                ordered_cands = unseen_cands + [
+                    c for c in all_candidates if canonicalize_url(c.canonical_url) in used_urls
+                ]
+                try:
+                    alt = assemble_fallback_edition(
+                        date_key=alt_date,
+                        candidates=ordered_cands,
+                        extract_fn=_live_extract,
+                        extraction_cache=cache,
+                    )
+                except ExtractionError:
+                    break
+                for a in alt.articles:
+                    used_urls.add(canonicalize_url(a.canonical_url))
+                for q in alt.quick_reads:
+                    used_urls.add(canonicalize_url(q.canonical_url))
+                compact_articles = [
+                    a.model_copy(update={"verbatim_body_md": ""}) for a in alt.articles
+                ]
+                editions.append(alt.model_copy(update={"articles": compact_articles}))
+
+    return EditionsPool(
+        schema_version=SCHEMA_VERSION,
+        date_key=date_key,
+        generated_at=datetime.now(UTC),
+        editions=editions,
+    )
+
+
 def _cmd_publish_site(args: argparse.Namespace) -> int:
     site_dir = Path(args.site_dir)
     site_dir.mkdir(parents=True, exist_ok=True)
+    date_key: str = args.date or datetime.now(UTC).strftime("%Y-%m-%d")
     graph_args = argparse.Namespace(
-        date=args.date,
+        date=date_key,
         output=str(site_dir / "daily_edition.json"),
         seen_file=args.seen_file,
         checkpoint_db=(
@@ -557,6 +656,19 @@ def _cmd_publish_site(args: argparse.Namespace) -> int:
     rc = _cmd_run_graph(graph_args)
     if rc != 0:
         return rc
+
+    primary_edition = DailyEdition.model_validate_json(
+        (site_dir / "daily_edition.json").read_text(encoding="utf-8")
+    )
+    pool = _build_editions_pool(
+        primary_edition=primary_edition,
+        date_key=date_key,
+        offline_fixtures=bool(args.offline_fixtures),
+        pool_size=3,
+    )
+    (site_dir / "editions_pool.json").write_text(pool.model_dump_json(indent=2), encoding="utf-8")
+    print(f"Editions Pool: {len(pool.editions)} editions -> {site_dir / 'editions_pool.json'}")
+
     syllabus_args = argparse.Namespace(
         output=str(site_dir / "syllabus.json"),
         offline_fixtures=args.offline_fixtures,
@@ -570,6 +682,7 @@ def _cmd_publish_site(args: argparse.Namespace) -> int:
         "<h1>Daily Signal Static Feed</h1>"
         "<ul>"
         "<li><a href='daily_edition.json'>daily_edition.json</a></li>"
+        "<li><a href='editions_pool.json'>editions_pool.json</a></li>"
         "<li><a href='syllabus.json'>syllabus.json</a></li>"
         "</ul></body></html>\n"
     )

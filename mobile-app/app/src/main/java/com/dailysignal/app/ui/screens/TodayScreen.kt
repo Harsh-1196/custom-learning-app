@@ -33,11 +33,13 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.HistoryEdu
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.OpenInBrowser
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -82,6 +84,8 @@ fun TodayScreen(
     todayGoals: List<DailyGoal>,
     yesterdayUnfinishedGoals: List<DailyGoal>,
     currentBookOverride: String,
+    isRefreshing: Boolean,
+    onRefreshToday: () -> Unit,
     onOpenUrl: (String, String?) -> Unit,
     onShareLink: (String, String) -> Unit,
     onToggleSaveArticle: (ArticleItem) -> Unit,
@@ -137,29 +141,75 @@ fun TodayScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item(key = "today_greeting") {
-            Column(modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
-                Text(
-                    text = formattedDate.uppercase(Locale.getDefault()),
-                    color = colors.inkSecondary,
-                    style = MaterialTheme.typography.labelSmall,
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = greeting,
-                    color = colors.inkPrimary,
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                val quickLabel = if (edition.quickReads.isNotEmpty()) {
-                    "${edition.quickReads.size} quick (<7m) • ${edition.articles.size} deep (≤15m)"
-                } else {
-                    "${edition.articles.size} deep reads (≤15m)"
+            val haptics = LocalHapticFeedback.current
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = formattedDate.uppercase(Locale.getDefault()),
+                        color = colors.inkSecondary,
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = greeting,
+                        color = colors.inkPrimary,
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    val quickLabel = if (edition.quickReads.isNotEmpty()) {
+                        "${edition.quickReads.size} quick (<7m) • ${edition.articles.size} deep (≤15m)"
+                    } else {
+                        "${edition.articles.size} deep reads (≤15m)"
+                    }
+                    Text(
+                        text = quickLabel,
+                        color = colors.accent,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
                 }
-                Text(
-                    text = quickLabel,
-                    color = colors.accent,
-                    style = MaterialTheme.typography.labelMedium,
-                )
+
+                Surface(
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onRefreshToday()
+                    },
+                    enabled = !isRefreshing,
+                    shape = RoundedCornerShape(999.dp),
+                    color = colors.surface,
+                    modifier = Modifier.border(1.dp, colors.border, RoundedCornerShape(999.dp)),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    ) {
+                        if (isRefreshing) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(14.dp),
+                                strokeWidth = 2.dp,
+                                color = colors.accent,
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Outlined.Refresh,
+                                contentDescription = "Refresh Today",
+                                tint = colors.accent,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                        Text(
+                            text = if (isRefreshing) "Refreshing" else "Refresh",
+                            color = colors.inkPrimary,
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
             }
         }
 
@@ -181,16 +231,27 @@ fun TodayScreen(
             )
         }
 
-        // Section 2: Quick Reads (< 7 min)
+        // Section 2: Quick Reads (< 7 min) — identical card layout to Deep Reads
         if (edition.quickReads.isNotEmpty()) {
-            item(key = "quick_reads_group") {
-                QuickReadsGroupCard(
-                    quickReads = edition.quickReads,
-                    savedIds = savedIds,
-                    openedIds = openedIds,
-                    onOpen = { q -> onOpenUrl(q.canonicalUrl, q.id) },
-                    onShare = { q -> onShareLink(q.title, q.canonicalUrl) },
-                    onToggleSave = onToggleSaveQuickRead,
+            item(key = "quick_reads_header") {
+                Text(
+                    text = "QUICK READS • UNDER 7 MIN",
+                    color = colors.inkSecondary,
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                )
+            }
+            items(
+                items = edition.quickReads,
+                key = { it.id },
+            ) { quick ->
+                QuickReadCard(
+                    item = quick,
+                    isSaved = quick.id in savedIds,
+                    isOpened = quick.id in openedIds,
+                    onClick = { onOpenUrl(quick.canonicalUrl, quick.id) },
+                    onShare = { onShareLink(quick.title, quick.canonicalUrl) },
+                    onToggleSave = { onToggleSaveQuickRead(quick) },
                 )
             }
         }
@@ -529,78 +590,121 @@ private fun DailyIntentionsCard(
 }
 
 @Composable
-private fun QuickReadsGroupCard(
-    quickReads: List<QuickReadItem>,
-    savedIds: Set<String>,
-    openedIds: Set<String>,
-    onOpen: (QuickReadItem) -> Unit,
-    onShare: (QuickReadItem) -> Unit,
-    onToggleSave: (QuickReadItem) -> Unit,
+private fun QuickReadCard(
+    item: QuickReadItem,
+    isSaved: Boolean,
+    isOpened: Boolean,
+    onClick: () -> Unit,
+    onShare: () -> Unit,
+    onToggleSave: () -> Unit,
 ) {
     val colors = DailySignalTheme.colors
+    val haptics = LocalHapticFeedback.current
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .alpha(if (isOpened) 0.78f else 1f)
             .clip(RoundedCornerShape(16.dp))
             .background(colors.surface)
             .border(1.dp, colors.border, RoundedCornerShape(16.dp))
+            .clickable {
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onClick()
+            }
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(
-            text = "QUICK READS • UNDER 7 MIN",
-            color = colors.inkSecondary,
-            style = MaterialTheme.typography.labelSmall,
-        )
-        quickReads.forEachIndexed { idx, item ->
-            if (idx > 0) HorizontalDivider(color = colors.border)
-            val isOpened = item.id in openedIds
-            val isSaved = item.id in savedIds
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            SlotPill(
+                label = "Quick Read",
+                background = colors.accentContainer,
+                ink = colors.accent,
+            )
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .alpha(if (isOpened) 0.72f else 1f)
-                    .clickable { onOpen(item) }
-                    .padding(vertical = 2.dp),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                if (isOpened) {
                     Text(
-                        text = item.title,
-                        color = colors.inkPrimary,
-                        style = MaterialTheme.typography.titleSmall.copy(
-                            fontWeight = FontWeight.SemiBold,
-                        ),
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = buildString {
-                            append(item.sourceName)
-                            append(" • ${item.readTimeMin} min")
-                            if (isOpened) append(" • Opened ✓")
-                        },
-                        color = colors.inkSecondary,
-                        style = MaterialTheme.typography.labelMedium,
+                        text = "Opened ✓",
+                        color = colors.accent,
+                        style = MaterialTheme.typography.labelSmall,
                     )
                 }
-                Row {
-                    IconButton(onClick = { onShare(item) }, modifier = Modifier.size(34.dp)) {
-                        Icon(
-                            imageVector = Icons.Outlined.Share,
-                            contentDescription = "Share link",
-                            tint = colors.inkSecondary,
-                            modifier = Modifier.size(17.dp),
-                        )
-                    }
-                    IconButton(onClick = { onToggleSave(item) }, modifier = Modifier.size(34.dp)) {
-                        Icon(
-                            imageVector = if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                            contentDescription = if (isSaved) "Remove bookmark" else "Save",
-                            tint = if (isSaved) colors.accent else colors.inkSecondary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
+                Text(
+                    text = "${item.readTimeMin} min",
+                    color = colors.inkSecondary,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            text = item.title,
+            color = colors.inkPrimary,
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = item.author?.let { "$it • ${item.sourceName}" } ?: item.sourceName,
+            color = colors.inkSecondary,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            text = item.leadExcerpt,
+            color = colors.inkPrimary,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 3,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = colors.accentContainer,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.OpenInBrowser,
+                        contentDescription = null,
+                        tint = colors.accent,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = "Read original",
+                        color = colors.inkPrimary,
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onShare, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        imageVector = Icons.Outlined.Share,
+                        contentDescription = "Share link",
+                        tint = colors.inkSecondary,
+                        modifier = Modifier.size(17.dp),
+                    )
+                }
+                IconButton(onClick = onToggleSave, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        imageVector = if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                        contentDescription = if (isSaved) "Remove bookmark" else "Save",
+                        tint = if (isSaved) colors.accent else colors.inkSecondary,
+                        modifier = Modifier.size(19.dp),
+                    )
                 }
             }
         }

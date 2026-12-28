@@ -64,6 +64,12 @@ class DailySignalDbHelper(context: Context) :
         if (oldVersion < 2) {
             createV2Tables(db)
         }
+        if (oldVersion < 3) {
+            // Refresh stale v1/v2 edition & track caches so users immediately get the
+            // GIF-free Paul Graham excerpts and exact Lesson #1 ordered upstream curricula.
+            db.delete(TABLE_EDITIONS, null, null)
+            db.delete(TABLE_TRACKS, null, null)
+        }
     }
 
     private fun createV2Tables(db: SQLiteDatabase) {
@@ -90,7 +96,7 @@ class DailySignalDbHelper(context: Context) :
 
     companion object {
         const val DB_NAME = "daily_signal.db"
-        const val DB_VERSION = 2
+        const val DB_VERSION = 3
 
         const val TABLE_EDITIONS = "editions"
         const val TABLE_TRACKS = "learning_tracks"
@@ -106,5 +112,7 @@ class DailySignalDbHelper(context: Context) :
         const val META_CURRENT_BOOK = "current_book_title"
         const val META_FEED_BASE_URL = "feed_base_url"
         const val META_LAST_SYNC_MS = "last_sync_epoch_ms"
+        const val META_EDITIONS_POOL_JSON = "editions_pool_json"
+        const val META_POOL_INDEX = "editions_pool_index"
     }
 }

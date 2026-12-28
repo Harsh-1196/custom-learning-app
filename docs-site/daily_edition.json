@@ -1,29 +1,29 @@
 {
-  "schema_version": "1.1.0",
-  "date_key": "2026-12-27",
+  "schema_version": "1.2.0",
+  "date_key": "2026-12-28",
   "status": "FALLBACK",
   "is_revealed": false,
   "articles": [
     {
-      "id": "2026-12-27-tech_history-e3376dc5",
+      "id": "2026-12-28-tech_history-970c0138",
       "slot": "TECH_HISTORY",
-      "title": "IEEE Commemorates 150 Years of the Telephone",
-      "author": "Joanna Goodrich",
+      "title": "Power-Hungry Data Centers Welcome Analog Chips in 2027",
+      "author": "Rahul Rao",
       "source_name": "IEEE Spectrum",
-      "canonical_url": "https://spectrum.ieee.org/ieee-150-years-telephone",
-      "lead_excerpt": "You might not think twice about calling your distant friends and family to share news.",
+      "canonical_url": "https://spectrum.ieee.org/analog-ai-chips",
+      "lead_excerpt": "Engineers repurpose the low-power tech for large language models",
       "takeaway_note": null,
       "read_time_min": 7,
       "verbatim_body_md": "",
-      "content_sha256": "4f643f06dd5fb11cb2922b87538edd471f108e28c68a232763bf7afa17709a55",
+      "content_sha256": "39992ffea141c6fbe1b58ebd12b2ac8b734e0b5602eb82caf692b04495a80077",
       "curation_score": null,
       "is_saved": false,
       "feedback": "NONE"
     },
     {
-      "id": "2026-12-27-ai_eng-4faf247c",
+      "id": "2026-12-28-ai_eng-4faf247c",
       "slot": "AI_ENG",
-      "title": "Julia Evans",
+      "title": "Replacing the old battery on rechargeable bike lights",
       "author": "Julia Evans",
       "source_name": "Julia Evans",
       "canonical_url": "https://jvns.ca/blog/2026/09/27/replacing-the-old-battery-on-rechargeable-bike-lights",
@@ -37,17 +37,17 @@
       "feedback": "NONE"
     },
     {
-      "id": "2026-12-27-startup_prod-bcac424a",
+      "id": "2026-12-28-startup_prod-4e17965f",
       "slot": "STARTUP_PROD",
-      "title": "How to Get New Ideas",
+      "title": "The Need to Read",
       "author": null,
       "source_name": "Paul Graham",
-      "canonical_url": "http://www.paulgraham.com/getideas.html",
-      "lead_excerpt": "| ![](https://s.turbifycdn.com/aah/paulgraham/bel-7.gif) | ![](https://sep.turbifycdn.com/ca/Img/trans_1x1.gif) | ![](https://s.turbifycdn.com/aah/paulgraham/bel-8.gif) | | ![How to Get New Ideas](https://s.turbifycdn.com/aah/paulgraham/how",
+      "canonical_url": "http://www.paulgraham.com/read.html",
+      "lead_excerpt": "In the science fiction books I read as a kid, reading had often been replaced by some more efficient way of acquiring knowledge. Mysterious \"tapes\" would load it into one's brain like a program being loaded into a computer.",
       "takeaway_note": "Focus on fundamentals that compound over time.",
-      "read_time_min": 1,
+      "read_time_min": 2,
       "verbatim_body_md": "",
-      "content_sha256": "73adad670279373b132188227724fc9b4c1966672946a935f8013057dabd72dd",
+      "content_sha256": "1b75a23304a11679b14916b3027e66c387d14fcc94a5caf9623fa70c59b42b10",
       "curation_score": null,
       "is_saved": false,
       "feedback": "NONE"
@@ -55,7 +55,7 @@
   ],
   "quick_reads": [
     {
-      "id": "2026-12-27-quick-2f1792d1",
+      "id": "2026-12-28-quick-2f1792d1",
       "title": "Humanoid Robots Take a Step Back From Legs",
       "author": "Evan Ackerman",
       "source_name": "IEEE Spectrum",
@@ -66,7 +66,7 @@
       "is_saved": false
     },
     {
-      "id": "2026-12-27-quick-8b034b7a",
+      "id": "2026-12-28-quick-8b034b7a",
       "title": "Guarding the Planet from Solar Storms",
       "author": "Tereza Pultarova",
       "source_name": "IEEE Spectrum",
@@ -77,8 +77,8 @@
       "is_saved": false
     },
     {
-      "id": "2026-12-27-quick-98ef346b",
-      "title": "Julia Evans",
+      "id": "2026-12-28-quick-98ef346b",
+      "title": "Learning a few things about running SQLite",
       "author": "Julia Evans",
       "source_name": "Julia Evans",
       "canonical_url": "https://jvns.ca/blog/2026/07/17/learning-about-running-sqlite",
@@ -115,24 +115,18 @@
     }
   ],
   "history_highlight": {
-    "year": 1971,
-    "title": "First Edition of Unix Published",
-    "narrative": "Ken Thompson and Dennis Ritchie released the first edition of the Unix Programmer's Manual at Bell Labs, popularizing composable small tools and plain-text pipelines.",
-    "source_url": "https://en.wikipedia.org/wiki/Unix"
+    "year": 1969,
+    "title": "First ARPANET Host-to-Host Message",
+    "narrative": "Researchers at UCLA attempted to send the word LOGIN to Stanford Research Institute over ARPANET; the system crashed after LO, inadvertently creating the first packet-switched network message.",
+    "source_url": "https://en.wikipedia.org/wiki/ARPANET"
   },
-  "maker_spark": {
-    "title": "Analog Pomodoro Timer Knob",
-    "platform": "Arduino",
-    "idea": "Pair a rotary encoder with an OLED screen and quiet piezo buzzer on an Arduino Nano to start 25-minute focus blocks with zero phone contact.",
-    "difficulty": "Beginner",
-    "reference_url": "https://docs.arduino.cc/"
-  },
+  "maker_spark": null,
   "book_hook": {
-    "book_title": "The Art of Doing Science and Engineering",
-    "author": "Richard W. Hamming",
-    "hook": "If you do not work on an important problem in your field, it is unlikely you will do important work."
+    "book_title": "Designing Data-Intensive Applications",
+    "author": "Martin Kleppmann",
+    "hook": "Reliability is not about preventing every fault; it is about designing systems that continue to work correctly even when individual components fail."
   },
-  "dsa_anchor": "Sliding Window — contrast fixed-size vs. variable-size window shrinking conditions.",
-  "exercise_cue": "10 pushups or a 10-minute brisk walk after reading.",
-  "generated_at": "2026-12-27T10:04:08.528893Z"
+  "dsa_anchor": "Binary Search on Answer — identify monotonic predicates to turn optimization into O(n log M) search.",
+  "exercise_cue": "2 minutes of shoulder mobility + 15 bodyweight squats.",
+  "generated_at": "2026-12-28T08:47:48.977843Z"
 }

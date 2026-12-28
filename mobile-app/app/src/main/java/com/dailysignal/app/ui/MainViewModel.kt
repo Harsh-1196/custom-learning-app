@@ -75,6 +75,9 @@ class MainViewModel(
     private val _syncStatusMessage = MutableStateFlow<String?>(null)
     val syncStatusMessage: StateFlow<String?> = _syncStatusMessage.asStateFlow()
 
+    private val _isRefreshingToday = MutableStateFlow(false)
+    val isRefreshingToday: StateFlow<Boolean> = _isRefreshingToday.asStateFlow()
+
     init {
         viewModelScope.launch {
             val today = LocalDate.now().toString()
@@ -328,6 +331,32 @@ class MainViewModel(
         repository.updatePreferences { it.copy(feedBaseUrl = cleaned) }
         if (cleaned.isNotEmpty()) {
             PrefetchScheduler.enqueueImmediatePrefetch(app)
+        }
+    }
+
+    fun refreshTodayWithNewArticles() {
+        if (_isRefreshingToday.value) return
+        viewModelScope.launch {
+            _isRefreshingToday.value = true
+            try {
+                // Immediately rotate to a fresh set of articles from the local pool so
+                // every tap feels instant and genuinely updates all Today content.
+                val rotatedLocally = repository.rotateToNextEditionFromPool()
+                val outcome = syncController.syncNow(
+                    baseUrl = preferences.value.feedBaseUrl,
+                    timeoutMs = EditionSyncController.LIVE_FALLBACK_TIMEOUT_MS,
+                )
+                // If remote pulled a brand-new pool while offline rotation already ran,
+                // keep the fresh rotated edition visible on next tap.
+                _syncStatusMessage.value = when {
+                    rotatedLocally && outcome == SyncOutcome.SYNCED -> "Refreshed with new reads"
+                    rotatedLocally -> "Showing fresh local reads"
+                    outcome == SyncOutcome.SYNCED -> "Up to date"
+                    else -> "Offline — showing cached reads"
+                }
+            } finally {
+                _isRefreshingToday.value = false
+            }
         }
     }
 

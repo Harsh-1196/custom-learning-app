@@ -7,95 +7,761 @@
       "lessons": [
         {
           "id": "llm-inf-01",
-          "title": "Prefill vs. Decode Phases in Transformer Inference",
-          "source_url": "https://github.com/amitshekhariitbhu/llm-inference-engineering#prefill-vs-decode",
-          "snapshot_md": "# Prefill vs. Decode Phases in Transformer Inference\n\nLarge language model inference runs in two distinct phases with very different hardware bottlenecks.\n\n## Prefill (Compute-Bound)\nDuring prefill, the entire prompt is processed in parallel in a single forward pass. High arithmetic intensity saturates GPU tensor cores, and the time required determines Time To First Token (TTFT).\n\n## Decode (Memory-Bandwidth-Bound)\nDuring decode, tokens are generated autoregressively one step at a time. Each step reads the full model weights and cached key/value tensors from HBM to emit a single token, making Inter-Token Latency (ITL) bounded by memory bandwidth.\n\n```python\n# Conceptual phase timing breakdown\nttft_ms = prefill_forward(prompt_tokens)\nitl_ms = decode_step(last_token, kv_cache)\n```\n\nRead the full upstream guide at the linked GitHub repository."
+          "title": "Autoregressive Models",
+          "source_url": "https://outcomeschool.com/blog/autoregressive-models",
+          "snapshot_md": ""
         },
         {
           "id": "llm-inf-02",
-          "title": "KV Cache Fundamentals and Memory Footprint",
-          "source_url": "https://github.com/amitshekhariitbhu/llm-inference-engineering#kv-cache",
-          "snapshot_md": "# KV Cache Fundamentals and Memory Footprint\n\nAutoregressive transformers reuse key (K) and value (V) tensors from prior tokens instead of recomputing projections at every step.\n\n## Memory Formula\nFor batch size $B$, layers $L$, KV heads $H_{kv}$, head dimension $D$, and sequence length $S$ in FP16 (2 bytes):\n\n$$\\text{KV Bytes} = 2 \\times 2 \\times B \\times L \\times H_{kv} \\times D \\times S$$\n\nGrouped-Query Attention (GQA) shrinks $H_{kv}$ significantly, multiplying the number of concurrent sequences that fit inside the same GPU VRAM budget.\n\nRead the full upstream guide at the linked GitHub repository."
+          "title": "Prefill vs Decode: LLM Inference Optimization",
+          "source_url": "https://outcomeschool.com/blog/prefill-vs-decode-llm-inference-optimization",
+          "snapshot_md": ""
         },
         {
           "id": "llm-inf-03",
-          "title": "PagedAttention and Non-Contiguous KV Blocks",
-          "source_url": "https://github.com/amitshekhariitbhu/llm-inference-engineering#paged-attention",
-          "snapshot_md": "# PagedAttention and Non-Contiguous KV Blocks\n\nContiguous KV cache reservation wastes substantial GPU memory through internal fragmentation and over-allocation for max sequence lengths.\n\n## Logical-to-Physical Block Table\nPagedAttention borrows OS virtual memory paging: each sequence maps fixed-size logical KV blocks to non-contiguous physical pages in GPU VRAM.\n\n```python\nclass BlockTable:\n    def __init__(self, physical_blocks: list[int]) -> None:\n        self.physical_blocks = physical_blocks\n```\n\nIdentical system prompt prefixes can share physical blocks read-only via copy-on-write, cutting latency and memory cost.\n\nRead the full upstream guide at the linked GitHub repository."
+          "title": "Prefill-Decode Disaggregation",
+          "source_url": "https://outcomeschool.com/blog/prefill-decode-disaggregation",
+          "snapshot_md": ""
         },
         {
           "id": "llm-inf-04",
-          "title": "Continuous Batching and Iteration-Level Scheduling",
-          "source_url": "https://github.com/amitshekhariitbhu/llm-inference-engineering#continuous-batching",
-          "snapshot_md": "# Continuous Batching and Iteration-Level Scheduling\n\nStatic batching stalls finished short requests behind the longest completion in the batch.\n\nContinuous batching schedules work at every single decode iteration: once a request emits EOS, its KV pages are freed and a waiting request immediately joins the next forward pass.\n\nPairing continuous batching with chunked prefill keeps p99 inter-token latency stable during mixed prompt bursts.\n\nRead the full upstream guide at the linked GitHub repository."
+          "title": "KV Cache in LLMs",
+          "source_url": "https://outcomeschool.com/blog/kv-cache-in-llms",
+          "snapshot_md": ""
         },
         {
           "id": "llm-inf-05",
-          "title": "Quantization Tradeoffs (FP16, INT8, INT4)",
-          "source_url": "https://github.com/amitshekhariitbhu/llm-inference-engineering#quantization",
-          "snapshot_md": "# Quantization Tradeoffs (FP16, INT8, INT4)\n\nBecause autoregressive decode is dominated by weight and KV memory reads, reducing numeric precision cuts both VRAM capacity requirements and HBM bandwidth transfer per token.\n\n| Precision | Bytes/Param | Typical Use |\n| --- | --- | --- |\n| FP16 / BF16 | 2.0 | High-accuracy baseline |\n| INT8 | 1.0 | Near-lossless serving |\n| INT4 (AWQ/GPTQ) | 0.5 | High-density / local deployment |\n\nAlways evaluate perplexity and task accuracy after quantization rather than assuming uniform degradation across architectures.\n\nRead the full upstream guide at the linked GitHub repository."
+          "title": "KV Cache Compression",
+          "source_url": "https://outcomeschool.com/blog/kv-cache-compression",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-06",
+          "title": "How does an LLM use GPU memory?",
+          "source_url": "https://outcomeschool.com/blog/llm-gpu-memory",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-07",
+          "title": "How Much GPU Memory Does a 70B Model Need?",
+          "source_url": "https://outcomeschool.com/blog/gpu-memory-for-70b-model",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-08",
+          "title": "Paged Attention in LLMs",
+          "source_url": "https://outcomeschool.com/blog/paged-attention-in-llms",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-09",
+          "title": "Decoding Flash Attention in LLMs",
+          "source_url": "https://outcomeschool.com/blog/decoding-flash-attention",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-10",
+          "title": "Grouped Query Attention",
+          "source_url": "https://outcomeschool.com/blog/grouped-query-attention",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-11",
+          "title": "How does Multi-Head Latent Attention work?",
+          "source_url": "https://outcomeschool.com/blog/multi-head-latent-attention-mla",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-12",
+          "title": "Continuous Batching in LLMs",
+          "source_url": "https://outcomeschool.com/blog/continuous-batching-in-llms",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-13",
+          "title": "Speculative Decoding",
+          "source_url": "https://outcomeschool.com/blog/speculative-decoding",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-14",
+          "title": "Decoding Medusa",
+          "source_url": "https://outcomeschool.com/blog/decoding-medusa",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-15",
+          "title": "Decoding EAGLE",
+          "source_url": "https://outcomeschool.com/blog/decoding-eagle",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-16",
+          "title": "N-gram Speculation in LLMs",
+          "source_url": "https://outcomeschool.com/blog/n-gram-speculation-in-llms",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-17",
+          "title": "Multi-Token Prediction (MTP)",
+          "source_url": "https://outcomeschool.com/blog/multi-token-prediction-mtp",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-18",
+          "title": "How does Token Streaming work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-token-streaming-work",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-19",
+          "title": "How does Prompt Caching work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-prompt-caching-work",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-20",
+          "title": "How do you serve a speech LLM with low latency?",
+          "source_url": "https://outcomeschool.com/blog/speech-llm-serving",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-21",
+          "title": "How does speculative decoding speed up speech token generation?",
+          "source_url": "https://outcomeschool.com/blog/speculative-decoding-for-speech-tokens",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-22",
+          "title": "How does Model Serving work?",
+          "source_url": "https://outcomeschool.com/blog/model-serving",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-23",
+          "title": "How does vLLM work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-vllm-work",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-24",
+          "title": "How Many Users Can One GPU Serve with vLLM?",
+          "source_url": "https://outcomeschool.com/blog/vllm-concurrent-users",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-25",
+          "title": "How Do You Fix CUDA Out of Memory in vLLM?",
+          "source_url": "https://outcomeschool.com/blog/cuda-out-of-memory-in-vllm",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-26",
+          "title": "How to Deploy an LLM in Production?",
+          "source_url": "https://outcomeschool.com/blog/llm-deployment-in-production",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-27",
+          "title": "Self-Hosted LLM vs API: When Does Self-Hosting Become Cheaper?",
+          "source_url": "https://outcomeschool.com/blog/self-hosted-llm-vs-api",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-28",
+          "title": "How does SGLang work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-sglang-work",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-29",
+          "title": "How does TensorRT-LLM work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-tensorrt-llm-work",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-30",
+          "title": "How does GGUF work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-gguf-work",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-31",
+          "title": "Q4 vs Q5 vs Q8: Which Quantization Should You Use?",
+          "source_url": "https://outcomeschool.com/blog/q4-vs-q5-vs-q8-quantization",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-32",
+          "title": "How does Ollama work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-ollama-work",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-33",
+          "title": "Mixture of Experts Explained",
+          "source_url": "https://outcomeschool.com/blog/mixture-of-experts",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-34",
+          "title": "Small Language Models (SLMs)",
+          "source_url": "https://outcomeschool.com/blog/small-language-models-slms",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-35",
+          "title": "LLM Routing",
+          "source_url": "https://outcomeschool.com/blog/llm-routing",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-36",
+          "title": "How does Knowledge Distillation work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-knowledge-distillation-work",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-37",
+          "title": "How does a GPU work for Deep Learning?",
+          "source_url": "https://outcomeschool.com/blog/how-does-a-gpu-work-for-deep-learning",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-38",
+          "title": "How do CUDA Kernels work?",
+          "source_url": "https://outcomeschool.com/blog/how-do-cuda-kernels-work",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-39",
+          "title": "How does a Google TPU work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-a-google-tpu-work",
+          "snapshot_md": ""
+        },
+        {
+          "id": "llm-inf-40",
+          "title": "How does an LPU work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-an-lpu-work",
+          "snapshot_md": ""
         }
       ]
     },
     {
       "id": "agentic-ai",
-      "title": "Agentic AI",
+      "title": "Agentic AI (HF Course)",
       "source_repo_or_url": "https://huggingface.co/learn/agents-course/unit0/introduction",
       "lessons": [
         {
           "id": "agentic-01",
-          "title": "Unit 1: Introduction to Agents and Tool Calling",
-          "source_url": "https://huggingface.co/learn/agents-course/unit1/introduction",
-          "snapshot_md": "# Unit 1: Introduction to Agents and Tool Calling\n\nAn AI agent pairs a language model with a structured loop of thought, action, and observation so it can interact with external tools and verify outcomes.\n\n## Core Agent Loop\n1. Observe the current state and task goal.\n2. Decide whether to invoke a typed tool or emit a final answer.\n3. Execute the tool deterministically outside the model.\n4. Feed the exact tool output back as the next observation.\n\nRead the full original unit on the Hugging Face Agents Course."
+          "title": "Unit 0: Welcome to the course",
+          "source_url": "https://huggingface.co/learn/agents-course/unit0/introduction",
+          "snapshot_md": ""
         },
         {
           "id": "agentic-02",
-          "title": "Unit 2.1: Building Transparent Agents with smolagents",
-          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/introduction",
-          "snapshot_md": "# Unit 2.1: Building Transparent Agents with smolagents\n\n`smolagents` favors minimal abstractions so developers can inspect exact prompts, tool schemas, and execution steps directly.\n\n```python\n# Code-action agents express tool calls cleanly in Python\ndef fetch_weather(city: str) -> str:\n    return f\"Clear sky in {city}\"\n```\n\nKeeping loop state explicit makes debugging retries and token budgets straightforward.\n\nRead the full original unit on the Hugging Face Agents Course."
+          "title": "Unit 0: Onboarding",
+          "source_url": "https://huggingface.co/learn/agents-course/unit0/onboarding",
+          "snapshot_md": ""
         },
         {
           "id": "agentic-03",
-          "title": "Unit 2.3: Stateful Workflows with LangGraph",
-          "source_url": "https://huggingface.co/learn/agents-course/unit2/langgraph/introduction",
-          "snapshot_md": "# Unit 2.3: Stateful Workflows with LangGraph\n\nLangGraph models multi-step agent pipelines as explicit directed graphs (`StateGraph`) with typed state, conditional edges, bounded retry loops, and persistent checkpointing.\n\nUsing deterministic nodes for validation, deduplication, and extraction ensures LLM calls only handle judgment and routing tasks where probabilistic reasoning genuinely adds value.\n\nRead the full original unit on the Hugging Face Agents Course."
+          "title": "Unit 1: Introduction",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/introduction",
+          "snapshot_md": ""
         },
         {
           "id": "agentic-04",
-          "title": "Unit 3: Agentic Evaluation and Observability",
+          "title": "Unit 1: What is an Agent?",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/what-are-agents",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-05",
+          "title": "Unit 1: What are LLMs?",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/what-are-llms",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-06",
+          "title": "Unit 1: Messages and Special Tokens",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/messages-and-special-tokens",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-07",
+          "title": "Unit 1: What are Tools?",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/tools",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-08",
+          "title": "Unit 1: Understanding AI Agents through the Thought-Action-Observation Cycle",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/agent-steps-and-structure",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-09",
+          "title": "Unit 1: Thought, Internal Reasoning and the Re-Act Approach",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/thoughts",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-10",
+          "title": "Unit 1: Actions, Enabling the Agent to Engage with Its Environment",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/actions",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-11",
+          "title": "Unit 1: Observe, Integrating Feedback to Reflect and Adapt",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/observations",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-12",
+          "title": "Unit 1: Dummy Agent Library",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/dummy-agent-library",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-13",
+          "title": "Unit 1: Let’s Create Our First Agent Using smolagents",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/tutorial",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-14",
+          "title": "Unit 1: Conclusion",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/conclusion",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-15",
+          "title": "Unit 2: Frameworks for AI Agents",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/introduction",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-16",
+          "title": "Unit 2: Introduction to smolagents",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/introduction",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-17",
+          "title": "Unit 2: Why use smolagents?",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/why_use_smolagents",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-18",
+          "title": "Unit 2: Building Agents That Use Code",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/code_agents",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-19",
+          "title": "Unit 2: Writing actions as code snippets or JSON blobs",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/tool_calling_agents",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-20",
+          "title": "Unit 2: Tools",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/tools",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-21",
+          "title": "Unit 2: Retrieval Agents",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/retrieval_agents",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-22",
+          "title": "Unit 2: Multi-Agent Systems",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/multi_agent_systems",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-23",
+          "title": "Unit 2: Vision and Browser agents",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/vision_agents",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-24",
+          "title": "Unit 2: Conclusion",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/conclusion",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-25",
+          "title": "Unit 2: Introduction to LLamaIndex",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/llama-index/introduction",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-26",
+          "title": "Unit 2: Introduction to LlamaHub",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/llama-index/llama-hub",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-27",
+          "title": "Unit 2: What are Components in LlamaIndex?",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/llama-index/components",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-28",
+          "title": "Unit 2: Using Tools in LlamaIndex",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/llama-index/tools",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-29",
+          "title": "Unit 2: Using Agents in LlamaIndex",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/llama-index/agents",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-30",
+          "title": "Unit 2: Creating Agentic Workflows in LlamaIndex",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/llama-index/workflows",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-31",
+          "title": "Unit 2: Conclusion",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/llama-index/conclusion",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-32",
+          "title": "Unit 2: Introduction to LangGraph",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/langgraph/introduction",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-33",
+          "title": "Unit 2: What is LangGraph?",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/langgraph/when_to_use_langgraph",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-34",
+          "title": "Unit 2: Building Blocks of LangGraph",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/langgraph/building_blocks",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-35",
+          "title": "Unit 2: Building Your First LangGraph",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/langgraph/first_graph",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-36",
+          "title": "Unit 2: Document Analysis Graph",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/langgraph/document_analysis_agent",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-37",
+          "title": "Unit 2: Conclusion",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/langgraph/conclusion",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-38",
+          "title": "Unit 3: Introduction to Use Case for Agentic RAG",
           "source_url": "https://huggingface.co/learn/agents-course/unit3/agentic-rag/introduction",
-          "snapshot_md": "# Unit 3: Agentic Evaluation and Observability\n\nReliable agent systems measure end-to-end trajectories, not just single prompt outputs.\n\nTrack validation pass rate on Attempt 1 versus post-retry loops, critic precision and recall against adversarial inputs, fallback activation rate, and daily token budget ceilings in automated `pytest` suites.\n\nRead the full original unit on the Hugging Face Agents Course."
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-39",
+          "title": "Unit 3: Agentic Retrieval Augmented Generation (RAG)",
+          "source_url": "https://huggingface.co/learn/agents-course/unit3/agentic-rag/agentic-rag",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-40",
+          "title": "Unit 3: Creating a RAG Tool for Guest Stories",
+          "source_url": "https://huggingface.co/learn/agents-course/unit3/agentic-rag/invitees",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-41",
+          "title": "Unit 3: Building and Integrating Tools for Your Agent",
+          "source_url": "https://huggingface.co/learn/agents-course/unit3/agentic-rag/tools",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-42",
+          "title": "Unit 3: Creating Your Gala Agent",
+          "source_url": "https://huggingface.co/learn/agents-course/unit3/agentic-rag/agent",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-43",
+          "title": "Unit 3: Conclusion",
+          "source_url": "https://huggingface.co/learn/agents-course/unit3/agentic-rag/conclusion",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-44",
+          "title": "Unit 4: Introduction to the Final Unit",
+          "source_url": "https://huggingface.co/learn/agents-course/unit4/introduction",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-45",
+          "title": "Unit 4: What is GAIA?",
+          "source_url": "https://huggingface.co/learn/agents-course/unit4/what-is-gaia",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-46",
+          "title": "Unit 4: The Final Hands-On",
+          "source_url": "https://huggingface.co/learn/agents-course/unit4/hands-on",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-47",
+          "title": "Unit 4: Get Your Certificate Of Excellence",
+          "source_url": "https://huggingface.co/learn/agents-course/unit4/get-your-certificate",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-48",
+          "title": "Unit 4: Conclusion of the Course",
+          "source_url": "https://huggingface.co/learn/agents-course/unit4/conclusion",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-49",
+          "title": "Unit 4: What Should You Learn Now?",
+          "source_url": "https://huggingface.co/learn/agents-course/unit4/additional-readings",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-50",
+          "title": "Bonus Unit 1: Introduction",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit1/introduction",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-51",
+          "title": "Bonus Unit 1: What is Function Calling?",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit1/what-is-function-calling",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-52",
+          "title": "Bonus Unit 1: Let's Fine-Tune your model for Function-calling",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit1/fine-tuning",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-53",
+          "title": "Bonus Unit 1: Conclusion",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit1/conclusion",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-54",
+          "title": "Bonus Unit 2: Introduction",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit2/introduction",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-55",
+          "title": "Bonus Unit 2: What is agent observability and evaluation?",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit2/what-is-agent-observability-and-evaluation",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-56",
+          "title": "Bonus Unit 2: Monitoring and evaluating agents",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit2/monitoring-and-evaluating-agents-notebook",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-57",
+          "title": "Bonus Unit 3: Introduction",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit3/introduction",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-58",
+          "title": "Bonus Unit 3: The State of the Art in Using LLMs in Games",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit3/state-of-art",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-59",
+          "title": "Bonus Unit 3: From LLMs to AI Agents",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit3/from-llm-to-agents",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-60",
+          "title": "Bonus Unit 3: Build Your Own Pokémon Battle Agent",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit3/building_your_pokemon_agent",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-61",
+          "title": "Bonus Unit 3: Launching Your Pokémon Battle Agent",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit3/launching_agent_battle",
+          "snapshot_md": ""
+        },
+        {
+          "id": "agentic-62",
+          "title": "Bonus Unit 3: Conclusion",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit3/conclusion",
+          "snapshot_md": ""
         }
       ]
     },
     {
       "id": "economics",
       "title": "Core Economics",
-      "source_repo_or_url": "https://www.core-econ.org/the-economy/",
+      "source_repo_or_url": "https://www.core-econ.org/the-economy/v1/book/text/0-3-contents.html",
       "lessons": [
         {
           "id": "econ-01",
-          "title": "Incentives and Opportunity Cost",
+          "title": "Chapter 1: The capitalist revolution",
           "source_url": "https://www.core-econ.org/the-economy/v1/book/text/01.html",
-          "snapshot_md": "# Incentives and Opportunity Cost\n\nEvery choice carries an opportunity cost: the value of the next-best alternative you give up by picking this option.\n\n## Thinking at the Margin\nRational decisions weigh marginal benefit against marginal cost rather than sunk costs that cannot be recovered. Understanding incentives explains why systems behave the way participants are rewarded to act, not merely the way designers hoped they would.\n\nRead the full original chapter at CORE Econ."
+          "snapshot_md": ""
         },
         {
           "id": "econ-02",
-          "title": "Supply, Demand, and Price Signals",
-          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/08.html",
-          "snapshot_md": "# Supply, Demand, and Price Signals\n\nPrices coordinate dispersed information across buyers and sellers without requiring a central planner.\n\nWhen scarcity rises, higher prices simultaneously incentivize producers to expand supply and encourage consumers to conserve or seek substitutes. Price ceilings and floors distort those feedback signals and routinely produce predictable shortages or surpluses.\n\nRead the full original chapter at CORE Econ."
+          "title": "Chapter 2: Technology, population, and growth",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/02.html",
+          "snapshot_md": ""
         },
         {
           "id": "econ-03",
-          "title": "Inflation, Interest Rates, and Monetary Policy",
-          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/15.html",
-          "snapshot_md": "# Inflation, Interest Rates, and Monetary Policy\n\nInflation measures the sustained rise in the general price level — equivalently, the erosion of money's purchasing power over time.\n\nCentral banks influence aggregate demand primarily by adjusting short-term nominal interest rates relative to expected inflation (the real interest rate), balancing price stability against employment.\n\nRead the full original chapter at CORE Econ."
+          "title": "Chapter 3: Scarcity, work, and choice",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/03.html",
+          "snapshot_md": ""
         },
         {
           "id": "econ-04",
-          "title": "Game Theory and Strategic Interaction",
+          "title": "Chapter 4: Social interactions",
           "source_url": "https://www.core-econ.org/the-economy/v1/book/text/04.html",
-          "snapshot_md": "# Game Theory and Strategic Interaction\n\nWhen your best action depends on what others choose, economic reasoning shifts to strategic interaction.\n\nIn a Nash equilibrium, no player can improve their payoff by unilaterally changing strategy. Repeated interactions, credible commitments, and aligned reputations frequently sustain cooperation even in one-shot Prisoner's Dilemma settings.\n\nRead the full original chapter at CORE Econ."
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-05",
+          "title": "Chapter 5: Property and power: Mutual gains and conflict",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/05.html",
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-06",
+          "title": "Chapter 6: The firm: Owners, managers, and employees",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/06.html",
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-07",
+          "title": "Chapter 7: The firm and its customers",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/07.html",
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-08",
+          "title": "Chapter 8: Supply and demand: Price-taking and competitive markets",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/08.html",
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-09",
+          "title": "Chapter 9: The labour market: Wages, profits, and unemployment",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/09.html",
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-10",
+          "title": "Chapter 10: Banks, money, and the credit market",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/10.html",
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-11",
+          "title": "Chapter 11: Rent-seeking, price-setting, and market dynamics",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/11.html",
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-12",
+          "title": "Chapter 12: Markets, efficiency, and public policy",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/12.html",
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-13",
+          "title": "Chapter 13: Economic fluctuations and unemployment",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/13.html",
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-14",
+          "title": "Chapter 14: Unemployment and fiscal policy",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/14.html",
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-15",
+          "title": "Chapter 15: Inflation, unemployment, and monetary policy",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/15.html",
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-16",
+          "title": "Chapter 16: Technological progress, employment, and living standards in the long run",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/16.html",
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-17",
+          "title": "Chapter 17: History, instability, and growth",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/17.html",
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-18",
+          "title": "Chapter 18: Global economy",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/18.html",
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-19",
+          "title": "Chapter 19: Inequality",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/19.html",
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-20",
+          "title": "Chapter 20: Environment",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/20.html",
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-21",
+          "title": "Chapter 21: Innovation",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/21.html",
+          "snapshot_md": ""
+        },
+        {
+          "id": "econ-22",
+          "title": "Chapter 22: Politics and policy",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/22.html",
+          "snapshot_md": ""
         }
       ]
     }

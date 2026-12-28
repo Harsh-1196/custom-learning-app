@@ -16,7 +16,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-SCHEMA_VERSION = "1.1.0"
+SCHEMA_VERSION = "1.2.0"
 MAX_DEEP_READ_MIN = 15
 MAX_QUICK_READ_MIN = 6
 
@@ -346,6 +346,22 @@ class LoopRunReport(BaseModel):
     attempts: list[AttemptRecord] = Field(default_factory=list)
 
 
+class EditionsPool(BaseModel):
+    """Multi-edition pool published to editions_pool.json for Today Refresh."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: str = Field(default=SCHEMA_VERSION, min_length=1)
+    date_key: str
+    generated_at: datetime
+    editions: list[DailyEdition] = Field(min_length=1)
+
+    @field_validator("date_key")
+    @classmethod
+    def _check_pool_date(cls, value: str) -> str:
+        return _validate_calendar_date(value)
+
+
 class LessonItem(BaseModel):
     """Full unmodified original lesson matching docs/SPEC.md Section 7."""
 
@@ -356,7 +372,7 @@ class LessonItem(BaseModel):
     order_index: int = Field(ge=0)
     title: str = Field(min_length=1)
     source_url: str = Field(min_length=1)
-    verbatim_body_md: str = Field(min_length=1)
+    verbatim_body_md: str = ""
     content_sha256: str
     read_time_min: int = Field(ge=1)
 

@@ -18,8 +18,17 @@ def test_build_syllabus_offline_produces_three_verified_tracks() -> None:
         assert [lesson.order_index for lesson in track.lessons] == list(range(len(track.lessons)))
         for lesson in track.lessons:
             assert check_balanced_code_fences(lesson.verbatim_body_md)
-            assert lesson.content_sha256 == compute_content_sha256(lesson.verbatim_body_md)
+            expected_sha = (
+                compute_content_sha256(lesson.verbatim_body_md)
+                if lesson.verbatim_body_md
+                else compute_content_sha256(f"{lesson.source_url}\n{lesson.title}")
+            )
+            assert lesson.content_sha256 == expected_sha
             assert lesson.read_time_min >= 1
+    by_id = {t.id: t for t in bundle.tracks}
+    assert by_id["llm-inference"].lessons[0].title == "Autoregressive Models"
+    assert "Welcome to the course" in by_id["agentic-ai"].lessons[0].title
+    assert "The capitalist revolution" in by_id["economics"].lessons[0].title
 
 
 def test_indexer_rejects_unbalanced_live_fetch_and_falls_back_to_snapshot() -> None:

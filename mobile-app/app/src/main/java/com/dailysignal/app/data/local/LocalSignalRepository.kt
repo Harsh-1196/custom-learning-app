@@ -7,6 +7,7 @@ import com.dailysignal.app.data.model.ArticleItem
 import com.dailysignal.app.data.model.DEFAULT_FEED_BASE_URL
 import com.dailysignal.app.data.model.DailyEdition
 import com.dailysignal.app.data.model.DailyGoal
+import com.dailysignal.app.data.model.EditionsPool
 import com.dailysignal.app.data.model.FeedbackState
 import com.dailysignal.app.data.model.LearningTrack
 import com.dailysignal.app.data.model.LessonItem
@@ -62,6 +63,8 @@ interface SignalRepository {
     fun dismissYesterdayGoals()
     fun updatePreferences(transform: (UserPreferences) -> UserPreferences)
     suspend fun upsertEdition(newEdition: DailyEdition)
+    suspend fun upsertEditionsPool(pool: EditionsPool)
+    fun rotateToNextEditionFromPool(): Boolean
     suspend fun upsertSyllabus(bundle: SyllabusBundle)
     suspend fun clearCacheAndReseed(today: String = LocalDate.now().toString())
 }
@@ -98,6 +101,11 @@ class LocalSignalRepository(
     override val yesterdayUnfinishedGoals: StateFlow<List<DailyGoal>> =
         _yesterdayUnfinishedGoals.asStateFlow()
 
+    @Volatile
+    private var editionsPool: List<DailyEdition> = emptyList()
+    @Volatile
+    private var poolIndex: Int = 0
+
     override suspend fun initializeIfNeeded(today: String) = withContext(dbDispatcher) {
         val prefs = loadPreferences()
         _preferences.value = prefs
@@ -125,6 +133,21 @@ class LocalSignalRepository(
             }
         }
         _edition.value = currentEdition?.let { applyLocalArticleState(it, savedIds, feedbackMap) }
+
+        val storedPoolJson = getMeta(DailySignalDbHelper.META_EDITIONS_POOL_JSON)
+        val loadedPool = storedPoolJson?.let { raw ->
+            runCatching { SignalJson.decodeFromString(EditionsPool.serializer(), raw) }.getOrNull()
+        } ?: seedLoader.loadSeedEditionsPool()?.also { pool ->
+            setMeta(
+                DailySignalDbHelper.META_EDITIONS_POOL_JSON,
+                SignalJson.encodeToString(EditionsPool.serializer(), pool),
+            )
+        }
+        if (loadedPool != null && loadedPool.editions.isNotEmpty()) {
+            editionsPool = loadedPool.editions
+            poolIndex = (getMeta(DailySignalDbHelper.META_POOL_INDEX)?.toIntOrNull() ?: 0)
+                .coerceIn(0, editionsPool.lastIndex)
+        }
 
         var currentTracks = loadTracks()
         if (currentTracks.isEmpty()) {
@@ -440,6 +463,33 @@ class LocalSignalRepository(
         val savedIds = _savedItems.value.map { it.id }.toSet()
         val feedbackMap = loadFeedbackMap()
         _edition.value = applyLocalArticleState(merged, savedIds, feedbackMap)
+    }
+
+    override suspend fun upsertEditionsPool(pool: EditionsPool) = withContext(dbDispatcher) {
+        if (pool.editions.isEmpty()) return@withContext
+        editionsPool = pool.editions
+        poolIndex = 0
+        setMeta(
+            DailySignalDbHelper.META_EDITIONS_POOL_JSON,
+            SignalJson.encodeToString(EditionsPool.serializer(), pool),
+        )
+        setMeta(DailySignalDbHelper.META_POOL_INDEX, "0")
+    }
+
+    override fun rotateToNextEditionFromPool(): Boolean {
+        val pool = editionsPool
+        if (pool.size < 2) return false
+        val nextIdx = (poolIndex + 1) % pool.size
+        poolIndex = nextIdx
+        val nextEdition = pool[nextIdx].copy(isRevealed = true)
+        val savedIds = _savedItems.value.map { it.id }.toSet()
+        val feedbackMap = loadFeedbackMap()
+        _edition.value = applyLocalArticleState(nextEdition, savedIds, feedbackMap)
+        ioScope.launch {
+            setMeta(DailySignalDbHelper.META_POOL_INDEX, nextIdx.toString())
+            persistEdition(nextEdition)
+        }
+        return true
     }
 
     override suspend fun upsertSyllabus(bundle: SyllabusBundle) = withContext(Dispatchers.IO) {

@@ -2,6 +2,7 @@ package com.dailysignal.app.data.remote
 
 import com.dailysignal.app.data.model.ArticleSlot
 import com.dailysignal.app.data.model.DailyEdition
+import com.dailysignal.app.data.model.EditionsPool
 import com.dailysignal.app.data.model.SignalJson
 import com.dailysignal.app.data.model.SyllabusBundle
 import kotlinx.coroutines.Dispatchers
@@ -14,6 +15,7 @@ import java.util.concurrent.atomic.AtomicReference
 
 interface FeedFetcher {
     suspend fun fetchDailyEdition(baseUrl: String, timeoutMs: Int = 3_000): DailyEdition?
+    suspend fun fetchEditionsPool(baseUrl: String, timeoutMs: Int = 3_000): EditionsPool? = null
     suspend fun fetchSyllabus(baseUrl: String, timeoutMs: Int = 3_000): SyllabusBundle?
 }
 
@@ -34,6 +36,18 @@ class HttpStaticFeedFetcher : FeedFetcher {
         runCatching {
             val edition = SignalJson.decodeFromString(DailyEdition.serializer(), body)
             if (isValidEdition(edition)) edition else null
+        }.getOrNull()
+    }
+
+    override suspend fun fetchEditionsPool(
+        baseUrl: String,
+        timeoutMs: Int,
+    ): EditionsPool? = withContext(Dispatchers.IO) {
+        val url = buildArtifactUrl(baseUrl, EDITIONS_POOL_FILE) ?: return@withContext null
+        val body = downloadText(url, timeoutMs) ?: return@withContext null
+        runCatching {
+            val pool = SignalJson.decodeFromString(EditionsPool.serializer(), body)
+            if (pool.editions.isNotEmpty() && pool.editions.all(::isValidEdition)) pool else null
         }.getOrNull()
     }
 
@@ -126,13 +140,14 @@ class HttpStaticFeedFetcher : FeedFetcher {
         if (bundle.tracks.isEmpty()) return false
         return bundle.tracks.all { track ->
             track.lessons.isNotEmpty() && track.lessons.all {
-                it.verbatimBodyMd.isNotBlank() && it.contentSha256.length == 64
+                it.sourceUrl.isNotBlank() && it.contentSha256.length == 64
             }
         }
     }
 
     companion object {
         const val DAILY_EDITION_FILE = "daily_edition.json"
+        const val EDITIONS_POOL_FILE = "editions_pool.json"
         const val SYLLABUS_FILE = "syllabus.json"
         private const val MAX_BYTES = 5 * 1024 * 1024 // 5 MB safety ceiling
     }

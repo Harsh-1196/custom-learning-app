@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.1.0",
-  "generated_at": "2026-12-27T10:04:08.542410Z",
+  "schema_version": "1.2.0",
+  "generated_at": "2026-12-28T08:48:04.994781Z",
   "tracks": [
     {
       "id": "llm-inference",
@@ -14,57 +14,407 @@
           "id": "llm-inf-01",
           "track_id": "llm-inference",
           "order_index": 0,
-          "title": "Prefill vs. Decode Phases in Transformer Inference",
-          "source_url": "https://github.com/amitshekhariitbhu/llm-inference-engineering#prefill-vs-decode",
-          "verbatim_body_md": "# Prefill vs. Decode Phases in Transformer Inference\n\nLarge language model inference runs in two distinct phases with very different hardware bottlenecks.\n\n## Prefill (Compute-Bound)\nDuring prefill, the entire prompt is processed in parallel in a single forward pass. High arithmetic intensity saturates GPU tensor cores, and the time required determines Time To First Token (TTFT).\n\n## Decode (Memory-Bandwidth-Bound)\nDuring decode, tokens are generated autoregressively one step at a time. Each step reads the full model weights and cached key/value tensors from HBM to emit a single token, making Inter-Token Latency (ITL) bounded by memory bandwidth.\n\n```python\n# Conceptual phase timing breakdown\nttft_ms = prefill_forward(prompt_tokens)\nitl_ms = decode_step(last_token, kv_cache)\n```\n\nRead the full upstream guide at the linked GitHub repository.",
-          "content_sha256": "4f4c950391fa2a3d337b758a8f1ad88a16dc22e8054d31217c62c96393e00374",
-          "read_time_min": 1
+          "title": "Autoregressive Models",
+          "source_url": "https://outcomeschool.com/blog/autoregressive-models",
+          "verbatim_body_md": "",
+          "content_sha256": "eefac3f46cef00d7ea9d496f53ff29c4560bf9c59e500cb0d4cd2a4919fb416f",
+          "read_time_min": 8
         },
         {
           "id": "llm-inf-02",
           "track_id": "llm-inference",
           "order_index": 1,
-          "title": "KV Cache Fundamentals and Memory Footprint",
-          "source_url": "https://github.com/amitshekhariitbhu/llm-inference-engineering#kv-cache",
-          "verbatim_body_md": "# KV Cache Fundamentals and Memory Footprint\n\nAutoregressive transformers reuse key (K) and value (V) tensors from prior tokens instead of recomputing projections at every step.\n\n## Memory Formula\nFor batch size $B$, layers $L$, KV heads $H_{kv}$, head dimension $D$, and sequence length $S$ in FP16 (2 bytes):\n\n$$\\text{KV Bytes} = 2 \\times 2 \\times B \\times L \\times H_{kv} \\times D \\times S$$\n\nGrouped-Query Attention (GQA) shrinks $H_{kv}$ significantly, multiplying the number of concurrent sequences that fit inside the same GPU VRAM budget.\n\nRead the full upstream guide at the linked GitHub repository.",
-          "content_sha256": "40e483bcc258e1876f57fc70f676dc48bc3adcebe3611b3dc2dd1f4082839277",
-          "read_time_min": 1
+          "title": "Prefill vs Decode: LLM Inference Optimization",
+          "source_url": "https://outcomeschool.com/blog/prefill-vs-decode-llm-inference-optimization",
+          "verbatim_body_md": "",
+          "content_sha256": "f14d91076b0281424c65953807ff96c21ab8e594e0202af96d08572b1a2c58db",
+          "read_time_min": 8
         },
         {
           "id": "llm-inf-03",
           "track_id": "llm-inference",
           "order_index": 2,
-          "title": "PagedAttention and Non-Contiguous KV Blocks",
-          "source_url": "https://github.com/amitshekhariitbhu/llm-inference-engineering#paged-attention",
-          "verbatim_body_md": "# PagedAttention and Non-Contiguous KV Blocks\n\nContiguous KV cache reservation wastes substantial GPU memory through internal fragmentation and over-allocation for max sequence lengths.\n\n## Logical-to-Physical Block Table\nPagedAttention borrows OS virtual memory paging: each sequence maps fixed-size logical KV blocks to non-contiguous physical pages in GPU VRAM.\n\n```python\nclass BlockTable:\n    def __init__(self, physical_blocks: list[int]) -> None:\n        self.physical_blocks = physical_blocks\n```\n\nIdentical system prompt prefixes can share physical blocks read-only via copy-on-write, cutting latency and memory cost.\n\nRead the full upstream guide at the linked GitHub repository.",
-          "content_sha256": "d274cda6449150d8ebc40e98c5416740e88ba53c394f64ff8ac757f38cbef48e",
-          "read_time_min": 1
+          "title": "Prefill-Decode Disaggregation",
+          "source_url": "https://outcomeschool.com/blog/prefill-decode-disaggregation",
+          "verbatim_body_md": "",
+          "content_sha256": "f69a80a06d1b4a62a4e237b0402541780cecf9fa268cc820e4286e4d89805100",
+          "read_time_min": 8
         },
         {
           "id": "llm-inf-04",
           "track_id": "llm-inference",
           "order_index": 3,
-          "title": "Continuous Batching and Iteration-Level Scheduling",
-          "source_url": "https://github.com/amitshekhariitbhu/llm-inference-engineering#continuous-batching",
-          "verbatim_body_md": "# Continuous Batching and Iteration-Level Scheduling\n\nStatic batching stalls finished short requests behind the longest completion in the batch.\n\nContinuous batching schedules work at every single decode iteration: once a request emits EOS, its KV pages are freed and a waiting request immediately joins the next forward pass.\n\nPairing continuous batching with chunked prefill keeps p99 inter-token latency stable during mixed prompt bursts.\n\nRead the full upstream guide at the linked GitHub repository.",
-          "content_sha256": "dd05fb109c8a3d998d7ca3629d56e09230fade3015a435bd84bad5ac62c856d4",
-          "read_time_min": 1
+          "title": "KV Cache in LLMs",
+          "source_url": "https://outcomeschool.com/blog/kv-cache-in-llms",
+          "verbatim_body_md": "",
+          "content_sha256": "17111602e28b245f58bec45f07854867712daf0c479c896a414f6fe05f1f19cb",
+          "read_time_min": 8
         },
         {
           "id": "llm-inf-05",
           "track_id": "llm-inference",
           "order_index": 4,
-          "title": "Quantization Tradeoffs (FP16, INT8, INT4)",
-          "source_url": "https://github.com/amitshekhariitbhu/llm-inference-engineering#quantization",
-          "verbatim_body_md": "# Quantization Tradeoffs (FP16, INT8, INT4)\n\nBecause autoregressive decode is dominated by weight and KV memory reads, reducing numeric precision cuts both VRAM capacity requirements and HBM bandwidth transfer per token.\n\n| Precision | Bytes/Param | Typical Use |\n| --- | --- | --- |\n| FP16 / BF16 | 2.0 | High-accuracy baseline |\n| INT8 | 1.0 | Near-lossless serving |\n| INT4 (AWQ/GPTQ) | 0.5 | High-density / local deployment |\n\nAlways evaluate perplexity and task accuracy after quantization rather than assuming uniform degradation across architectures.\n\nRead the full upstream guide at the linked GitHub repository.",
-          "content_sha256": "20901198edafd34c4e66c86f8d10774d3663b3d7501c3c852ac2baa7082553f7",
-          "read_time_min": 1
+          "title": "KV Cache Compression",
+          "source_url": "https://outcomeschool.com/blog/kv-cache-compression",
+          "verbatim_body_md": "",
+          "content_sha256": "0fd4cfff2ea1db0537f7f5e863bfcb617d6c24ab6b5f3984d58e2795e1cc435f",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-06",
+          "track_id": "llm-inference",
+          "order_index": 5,
+          "title": "How does an LLM use GPU memory?",
+          "source_url": "https://outcomeschool.com/blog/llm-gpu-memory",
+          "verbatim_body_md": "",
+          "content_sha256": "d055e747e2447e9835b8cffc6deb729173f30de1cdcf010c72fd7e6fbfbcab1e",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-07",
+          "track_id": "llm-inference",
+          "order_index": 6,
+          "title": "How Much GPU Memory Does a 70B Model Need?",
+          "source_url": "https://outcomeschool.com/blog/gpu-memory-for-70b-model",
+          "verbatim_body_md": "",
+          "content_sha256": "d501b4a78730d81dbdef4a177b2e6d69989a96b9ca069a53b825c43dc4b2259f",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-08",
+          "track_id": "llm-inference",
+          "order_index": 7,
+          "title": "Paged Attention in LLMs",
+          "source_url": "https://outcomeschool.com/blog/paged-attention-in-llms",
+          "verbatim_body_md": "",
+          "content_sha256": "532ad09f9ff03bfa255ff3ff518db02a910bcd52959a9ebe158a9e163a06335a",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-09",
+          "track_id": "llm-inference",
+          "order_index": 8,
+          "title": "Decoding Flash Attention in LLMs",
+          "source_url": "https://outcomeschool.com/blog/decoding-flash-attention",
+          "verbatim_body_md": "",
+          "content_sha256": "43162b6dc26f53518fea390a7251ebb679a55191065cfba97a834a8693d97176",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-10",
+          "track_id": "llm-inference",
+          "order_index": 9,
+          "title": "Grouped Query Attention",
+          "source_url": "https://outcomeschool.com/blog/grouped-query-attention",
+          "verbatim_body_md": "",
+          "content_sha256": "b410a150987dd86fbd5cadaa130ae6353c49476dffb0ed2eb6a83cebbc146fae",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-11",
+          "track_id": "llm-inference",
+          "order_index": 10,
+          "title": "How does Multi-Head Latent Attention work?",
+          "source_url": "https://outcomeschool.com/blog/multi-head-latent-attention-mla",
+          "verbatim_body_md": "",
+          "content_sha256": "b91273879427cc3e8719d3120adfde5796de5b282600d01f6400c9fbd253cc70",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-12",
+          "track_id": "llm-inference",
+          "order_index": 11,
+          "title": "Continuous Batching in LLMs",
+          "source_url": "https://outcomeschool.com/blog/continuous-batching-in-llms",
+          "verbatim_body_md": "",
+          "content_sha256": "2c7ca1a3552453d07f53f7438dce319ece2d109051dbd9f53402872c7e7d0e58",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-13",
+          "track_id": "llm-inference",
+          "order_index": 12,
+          "title": "Speculative Decoding",
+          "source_url": "https://outcomeschool.com/blog/speculative-decoding",
+          "verbatim_body_md": "",
+          "content_sha256": "a50ce6661568e8a92af2b216db802259057ec69fb8167763ca4003ff47d6c70a",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-14",
+          "track_id": "llm-inference",
+          "order_index": 13,
+          "title": "Decoding Medusa",
+          "source_url": "https://outcomeschool.com/blog/decoding-medusa",
+          "verbatim_body_md": "",
+          "content_sha256": "a1ced7eca2fc1275f62bd1334ae2bde34b06c01e3e3858459efc68b06ec02737",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-15",
+          "track_id": "llm-inference",
+          "order_index": 14,
+          "title": "Decoding EAGLE",
+          "source_url": "https://outcomeschool.com/blog/decoding-eagle",
+          "verbatim_body_md": "",
+          "content_sha256": "56dc179da7d3da2ff871be24f5fb8b11709d32f20d3ba5da757169d99f8d2baf",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-16",
+          "track_id": "llm-inference",
+          "order_index": 15,
+          "title": "N-gram Speculation in LLMs",
+          "source_url": "https://outcomeschool.com/blog/n-gram-speculation-in-llms",
+          "verbatim_body_md": "",
+          "content_sha256": "e99ed56279efbd13ab245650a5c5f3bb4bdb020c4992c4e6232d317f8ea5b3f5",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-17",
+          "track_id": "llm-inference",
+          "order_index": 16,
+          "title": "Multi-Token Prediction (MTP)",
+          "source_url": "https://outcomeschool.com/blog/multi-token-prediction-mtp",
+          "verbatim_body_md": "",
+          "content_sha256": "5f532d908af4c79906567bf67ea3f52ec807196cac3f88f30b4d5aa1869f2fdc",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-18",
+          "track_id": "llm-inference",
+          "order_index": 17,
+          "title": "How does Token Streaming work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-token-streaming-work",
+          "verbatim_body_md": "",
+          "content_sha256": "7b1edb5b138a220783285ecb3244cd7b5f9263a702839d8a111b344617e7eba5",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-19",
+          "track_id": "llm-inference",
+          "order_index": 18,
+          "title": "How does Prompt Caching work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-prompt-caching-work",
+          "verbatim_body_md": "",
+          "content_sha256": "816f1bdfd0c67c4da11fec21bf4843285240c14b9b7d2cb29646646682b1441b",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-20",
+          "track_id": "llm-inference",
+          "order_index": 19,
+          "title": "How do you serve a speech LLM with low latency?",
+          "source_url": "https://outcomeschool.com/blog/speech-llm-serving",
+          "verbatim_body_md": "",
+          "content_sha256": "c83ddc7da048e95eabcf20df04f3594ae1297bce6174f2875cb8db522f83e48b",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-21",
+          "track_id": "llm-inference",
+          "order_index": 20,
+          "title": "How does speculative decoding speed up speech token generation?",
+          "source_url": "https://outcomeschool.com/blog/speculative-decoding-for-speech-tokens",
+          "verbatim_body_md": "",
+          "content_sha256": "5d164ce4ce1dd56f6e355a233e3583c3c8914a706fbf2f0112843551984fcaa7",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-22",
+          "track_id": "llm-inference",
+          "order_index": 21,
+          "title": "How does Model Serving work?",
+          "source_url": "https://outcomeschool.com/blog/model-serving",
+          "verbatim_body_md": "",
+          "content_sha256": "fb54a51095a60521b1077a13d817326b05df12dad89908e65a3eaf63667dcf97",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-23",
+          "track_id": "llm-inference",
+          "order_index": 22,
+          "title": "How does vLLM work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-vllm-work",
+          "verbatim_body_md": "",
+          "content_sha256": "914984a3e1b6ce701e3252de6f4e6cc806e62e7ba6f614fd1830c6199d280216",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-24",
+          "track_id": "llm-inference",
+          "order_index": 23,
+          "title": "How Many Users Can One GPU Serve with vLLM?",
+          "source_url": "https://outcomeschool.com/blog/vllm-concurrent-users",
+          "verbatim_body_md": "",
+          "content_sha256": "e1382073ea8a852dbb89c046c52fef1a7b9bbeff850bc3d4f38c29eac63cef11",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-25",
+          "track_id": "llm-inference",
+          "order_index": 24,
+          "title": "How Do You Fix CUDA Out of Memory in vLLM?",
+          "source_url": "https://outcomeschool.com/blog/cuda-out-of-memory-in-vllm",
+          "verbatim_body_md": "",
+          "content_sha256": "7bdef53d20e88056b93f1eee625d77fd6503368f6865088219d29cd138c10c25",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-26",
+          "track_id": "llm-inference",
+          "order_index": 25,
+          "title": "How to Deploy an LLM in Production?",
+          "source_url": "https://outcomeschool.com/blog/llm-deployment-in-production",
+          "verbatim_body_md": "",
+          "content_sha256": "10a691f8f20bf9089e789a6cae10b8b1efe81443113fb917ed9df448a36f08a0",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-27",
+          "track_id": "llm-inference",
+          "order_index": 26,
+          "title": "Self-Hosted LLM vs API: When Does Self-Hosting Become Cheaper?",
+          "source_url": "https://outcomeschool.com/blog/self-hosted-llm-vs-api",
+          "verbatim_body_md": "",
+          "content_sha256": "381a7308c7a34f175543e6e9673122edf2f01dadf86b96e7863211b8094b35ab",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-28",
+          "track_id": "llm-inference",
+          "order_index": 27,
+          "title": "How does SGLang work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-sglang-work",
+          "verbatim_body_md": "",
+          "content_sha256": "8952e2db1d4051da738e531a5354fdae0364718c48a9c6d24c49eded05094c26",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-29",
+          "track_id": "llm-inference",
+          "order_index": 28,
+          "title": "How does TensorRT-LLM work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-tensorrt-llm-work",
+          "verbatim_body_md": "",
+          "content_sha256": "f1955e758a6360e5cb732c37ba72522701ec5db3d1558ad9798da8c3cc5c08f9",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-30",
+          "track_id": "llm-inference",
+          "order_index": 29,
+          "title": "How does GGUF work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-gguf-work",
+          "verbatim_body_md": "",
+          "content_sha256": "9e96ba7ddfafb608f817d675f33742353fd05e3307af07e3a20e0845ca0a73d8",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-31",
+          "track_id": "llm-inference",
+          "order_index": 30,
+          "title": "Q4 vs Q5 vs Q8: Which Quantization Should You Use?",
+          "source_url": "https://outcomeschool.com/blog/q4-vs-q5-vs-q8-quantization",
+          "verbatim_body_md": "",
+          "content_sha256": "592748172a064e4bc6214d5baf1fc91d74d3906bedf051d7eca083533c2c76ce",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-32",
+          "track_id": "llm-inference",
+          "order_index": 31,
+          "title": "How does Ollama work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-ollama-work",
+          "verbatim_body_md": "",
+          "content_sha256": "b1ae500040a3a5cddc1c5588a60dde1a27c6d7f5ad62518f2e4603106c226552",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-33",
+          "track_id": "llm-inference",
+          "order_index": 32,
+          "title": "Mixture of Experts Explained",
+          "source_url": "https://outcomeschool.com/blog/mixture-of-experts",
+          "verbatim_body_md": "",
+          "content_sha256": "1d80c6118c1e5a78a72e2da291a0d142f1fbdd76e8a9ad76c575388f867281b9",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-34",
+          "track_id": "llm-inference",
+          "order_index": 33,
+          "title": "Small Language Models (SLMs)",
+          "source_url": "https://outcomeschool.com/blog/small-language-models-slms",
+          "verbatim_body_md": "",
+          "content_sha256": "04b9e090296a82907e3544b44b30209afe3ca014d25836e6adb19489724671e6",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-35",
+          "track_id": "llm-inference",
+          "order_index": 34,
+          "title": "LLM Routing",
+          "source_url": "https://outcomeschool.com/blog/llm-routing",
+          "verbatim_body_md": "",
+          "content_sha256": "22fb05e0c75b90226d43ebe8270979fd2574b8dfcda3beb216b495b486722613",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-36",
+          "track_id": "llm-inference",
+          "order_index": 35,
+          "title": "How does Knowledge Distillation work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-knowledge-distillation-work",
+          "verbatim_body_md": "",
+          "content_sha256": "6be63f6d0ea7a8b63c200f47ee451d3a04dcd9c260ca013c3af5ed6c770b7c02",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-37",
+          "track_id": "llm-inference",
+          "order_index": 36,
+          "title": "How does a GPU work for Deep Learning?",
+          "source_url": "https://outcomeschool.com/blog/how-does-a-gpu-work-for-deep-learning",
+          "verbatim_body_md": "",
+          "content_sha256": "8bcc61bf42cf24c149aac3a5ca453dc8e095d83167948f7909b854efe3e4839c",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-38",
+          "track_id": "llm-inference",
+          "order_index": 37,
+          "title": "How do CUDA Kernels work?",
+          "source_url": "https://outcomeschool.com/blog/how-do-cuda-kernels-work",
+          "verbatim_body_md": "",
+          "content_sha256": "adba157c2af5923b4ad3342a46aa08ed405d7a5f18c614b9428ed13321a515f7",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-39",
+          "track_id": "llm-inference",
+          "order_index": 38,
+          "title": "How does a Google TPU work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-a-google-tpu-work",
+          "verbatim_body_md": "",
+          "content_sha256": "77d72c7231a38af73295bab45eefa9c3701e083a1dfb3a16030fb39c37eb68d6",
+          "read_time_min": 8
+        },
+        {
+          "id": "llm-inf-40",
+          "track_id": "llm-inference",
+          "order_index": 39,
+          "title": "How does an LPU work?",
+          "source_url": "https://outcomeschool.com/blog/how-does-an-lpu-work",
+          "verbatim_body_md": "",
+          "content_sha256": "fd88b19a5d3f960f93dbfcbd74b2b5a3b23deffc10656b2d3ad0977a96ed3a24",
+          "read_time_min": 8
         }
       ]
     },
     {
       "id": "agentic-ai",
-      "title": "Agentic AI",
+      "title": "Agentic AI (HF Course)",
       "source_repo_or_url": "https://huggingface.co/learn/agents-course/unit0/introduction",
       "current_index": 0,
       "completed_on_date": null,
@@ -74,48 +424,628 @@
           "id": "agentic-01",
           "track_id": "agentic-ai",
           "order_index": 0,
-          "title": "Unit 1: Introduction to Agents and Tool Calling",
-          "source_url": "https://huggingface.co/learn/agents-course/unit1/introduction",
-          "verbatim_body_md": "# Unit 1: Introduction to Agents and Tool Calling\n\nAn AI agent pairs a language model with a structured loop of thought, action, and observation so it can interact with external tools and verify outcomes.\n\n## Core Agent Loop\n1. Observe the current state and task goal.\n2. Decide whether to invoke a typed tool or emit a final answer.\n3. Execute the tool deterministically outside the model.\n4. Feed the exact tool output back as the next observation.\n\nRead the full original unit on the Hugging Face Agents Course.",
-          "content_sha256": "9864cfc917dcbf8bbc0909543d70405edcfa8d8e0d41d08f6359d2fa89079c74",
-          "read_time_min": 1
+          "title": "Unit 0: Welcome to the course",
+          "source_url": "https://huggingface.co/learn/agents-course/unit0/introduction",
+          "verbatim_body_md": "",
+          "content_sha256": "dd2f1b41dc95b58c48f0db67f6229abd91c82bd47f59c5a16709f395f6bb61d6",
+          "read_time_min": 8
         },
         {
           "id": "agentic-02",
           "track_id": "agentic-ai",
           "order_index": 1,
-          "title": "Unit 2.1: Building Transparent Agents with smolagents",
-          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/introduction",
-          "verbatim_body_md": "# Unit 2.1: Building Transparent Agents with smolagents\n\n`smolagents` favors minimal abstractions so developers can inspect exact prompts, tool schemas, and execution steps directly.\n\n```python\n# Code-action agents express tool calls cleanly in Python\ndef fetch_weather(city: str) -> str:\n    return f\"Clear sky in {city}\"\n```\n\nKeeping loop state explicit makes debugging retries and token budgets straightforward.\n\nRead the full original unit on the Hugging Face Agents Course.",
-          "content_sha256": "8e7a16139a233357f2c4f9641629519a71e931c11d180dc9a32724278d9e9589",
-          "read_time_min": 1
+          "title": "Unit 0: Onboarding",
+          "source_url": "https://huggingface.co/learn/agents-course/unit0/onboarding",
+          "verbatim_body_md": "",
+          "content_sha256": "11c2c103b2d5cf242c58e0f5acb79f7d6accc1b9ad8dd713b6ba1a3b3c99f542",
+          "read_time_min": 8
         },
         {
           "id": "agentic-03",
           "track_id": "agentic-ai",
           "order_index": 2,
-          "title": "Unit 2.3: Stateful Workflows with LangGraph",
-          "source_url": "https://huggingface.co/learn/agents-course/unit2/langgraph/introduction",
-          "verbatim_body_md": "# Unit 2.3: Stateful Workflows with LangGraph\n\nLangGraph models multi-step agent pipelines as explicit directed graphs (`StateGraph`) with typed state, conditional edges, bounded retry loops, and persistent checkpointing.\n\nUsing deterministic nodes for validation, deduplication, and extraction ensures LLM calls only handle judgment and routing tasks where probabilistic reasoning genuinely adds value.\n\nRead the full original unit on the Hugging Face Agents Course.",
-          "content_sha256": "2b4438cc647ef1bf086b559ac231a54fa53b7e5c395fe14d3fab21a99151e148",
-          "read_time_min": 1
+          "title": "Unit 1: Introduction",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/introduction",
+          "verbatim_body_md": "",
+          "content_sha256": "3f2a07b15802ac675968d4ba987feabdb1497d087efab164f0f55b47f2a38577",
+          "read_time_min": 8
         },
         {
           "id": "agentic-04",
           "track_id": "agentic-ai",
           "order_index": 3,
-          "title": "Unit 3: Agentic Evaluation and Observability",
+          "title": "Unit 1: What is an Agent?",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/what-are-agents",
+          "verbatim_body_md": "",
+          "content_sha256": "31784c6627e7ce6db932679ccc3f4ab1f58783e5d9c995afa3fbfbc87dd521fd",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-05",
+          "track_id": "agentic-ai",
+          "order_index": 4,
+          "title": "Unit 1: What are LLMs?",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/what-are-llms",
+          "verbatim_body_md": "",
+          "content_sha256": "0ac88df496a0bd00ff9004eaf574d6053af91c07c1c10f1d2ed91bcbebdcae5b",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-06",
+          "track_id": "agentic-ai",
+          "order_index": 5,
+          "title": "Unit 1: Messages and Special Tokens",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/messages-and-special-tokens",
+          "verbatim_body_md": "",
+          "content_sha256": "7a43405001e53bbc45ba74409e9d99c5c21ea8968951f8fbb7294a6aceac4f64",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-07",
+          "track_id": "agentic-ai",
+          "order_index": 6,
+          "title": "Unit 1: What are Tools?",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/tools",
+          "verbatim_body_md": "",
+          "content_sha256": "e5f80afa5550d81bc0adb494114d75bda02c88d874c44012f0ec0ed7ff47051b",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-08",
+          "track_id": "agentic-ai",
+          "order_index": 7,
+          "title": "Unit 1: Understanding AI Agents through the Thought-Action-Observation Cycle",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/agent-steps-and-structure",
+          "verbatim_body_md": "",
+          "content_sha256": "0bfec26a3eb9a4e8b202511156b9be08fa6c985de3a611d66e7b829a8950e420",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-09",
+          "track_id": "agentic-ai",
+          "order_index": 8,
+          "title": "Unit 1: Thought, Internal Reasoning and the Re-Act Approach",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/thoughts",
+          "verbatim_body_md": "",
+          "content_sha256": "7a369b9e3531faad1483876725cee4dd49365bdd007b404e99cc36c9052f54a2",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-10",
+          "track_id": "agentic-ai",
+          "order_index": 9,
+          "title": "Unit 1: Actions, Enabling the Agent to Engage with Its Environment",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/actions",
+          "verbatim_body_md": "",
+          "content_sha256": "a17da80e59619c839c00bdaa9cbf15a87b6334335053afe79d89372d91ddb83a",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-11",
+          "track_id": "agentic-ai",
+          "order_index": 10,
+          "title": "Unit 1: Observe, Integrating Feedback to Reflect and Adapt",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/observations",
+          "verbatim_body_md": "",
+          "content_sha256": "61e67a6f76d35777df21e24c165d0f038325ecc291dc62b0b4f320aa3b97c289",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-12",
+          "track_id": "agentic-ai",
+          "order_index": 11,
+          "title": "Unit 1: Dummy Agent Library",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/dummy-agent-library",
+          "verbatim_body_md": "",
+          "content_sha256": "c92d79dccb0d7963ca4fac7ec76a8c3eb18296528c2264718ef7d69041e21528",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-13",
+          "track_id": "agentic-ai",
+          "order_index": 12,
+          "title": "Unit 1: Let’s Create Our First Agent Using smolagents",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/tutorial",
+          "verbatim_body_md": "",
+          "content_sha256": "3ef5f94a07c9028ad473d152cf6741ea5753da180ff7f8b4dcdb28f1c1f79e94",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-14",
+          "track_id": "agentic-ai",
+          "order_index": 13,
+          "title": "Unit 1: Conclusion",
+          "source_url": "https://huggingface.co/learn/agents-course/unit1/conclusion",
+          "verbatim_body_md": "",
+          "content_sha256": "294ec27a2cfa9558736cf4133bc6ea46442d3111d25792bba9e086ca8dbaf883",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-15",
+          "track_id": "agentic-ai",
+          "order_index": 14,
+          "title": "Unit 2: Frameworks for AI Agents",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/introduction",
+          "verbatim_body_md": "",
+          "content_sha256": "20228a05ae878797a19ea60675e004346fdbbc07bc1347f5484d65916b2d58fe",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-16",
+          "track_id": "agentic-ai",
+          "order_index": 15,
+          "title": "Unit 2: Introduction to smolagents",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/introduction",
+          "verbatim_body_md": "",
+          "content_sha256": "3691fc74da743958cac737cb79e0180941892f030469b552d587caa6cd48c78a",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-17",
+          "track_id": "agentic-ai",
+          "order_index": 16,
+          "title": "Unit 2: Why use smolagents?",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/why_use_smolagents",
+          "verbatim_body_md": "",
+          "content_sha256": "664c04c232fa05c4ffc0dc065c733c1e608ff7175009356a2f4fb3657f6bf694",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-18",
+          "track_id": "agentic-ai",
+          "order_index": 17,
+          "title": "Unit 2: Building Agents That Use Code",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/code_agents",
+          "verbatim_body_md": "",
+          "content_sha256": "ca801f8ffa84a06165911dced28e20ff1bcf7cfe953c549bb20fcf0229489475",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-19",
+          "track_id": "agentic-ai",
+          "order_index": 18,
+          "title": "Unit 2: Writing actions as code snippets or JSON blobs",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/tool_calling_agents",
+          "verbatim_body_md": "",
+          "content_sha256": "e23e1e83a1ce4d60885c2518e0f2bae8901fc8cfd6a265330724631f5a908c1b",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-20",
+          "track_id": "agentic-ai",
+          "order_index": 19,
+          "title": "Unit 2: Tools",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/tools",
+          "verbatim_body_md": "",
+          "content_sha256": "439fd1c1bb5f2bb2f2b893d7708a25df12ff673044e59fa0664d19cdff910c9a",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-21",
+          "track_id": "agentic-ai",
+          "order_index": 20,
+          "title": "Unit 2: Retrieval Agents",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/retrieval_agents",
+          "verbatim_body_md": "",
+          "content_sha256": "ceefc430bc90475d4e9f8291053b24d3f8951add23cea039aeb90a692cdd6c39",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-22",
+          "track_id": "agentic-ai",
+          "order_index": 21,
+          "title": "Unit 2: Multi-Agent Systems",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/multi_agent_systems",
+          "verbatim_body_md": "",
+          "content_sha256": "e466aeee3d4f642ebb90b048159206f4c8ec5a0d9200e606ef825b4324e305b8",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-23",
+          "track_id": "agentic-ai",
+          "order_index": 22,
+          "title": "Unit 2: Vision and Browser agents",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/vision_agents",
+          "verbatim_body_md": "",
+          "content_sha256": "be6ed1042201b589a03573847bb19d834c6b5bbf7283d004629c0d5272316fa3",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-24",
+          "track_id": "agentic-ai",
+          "order_index": 23,
+          "title": "Unit 2: Conclusion",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/smolagents/conclusion",
+          "verbatim_body_md": "",
+          "content_sha256": "bdc6a32c4f7f77886a01cc917f77dfa7ad9444b6138d30cfeb86e1fc6588c1f2",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-25",
+          "track_id": "agentic-ai",
+          "order_index": 24,
+          "title": "Unit 2: Introduction to LLamaIndex",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/llama-index/introduction",
+          "verbatim_body_md": "",
+          "content_sha256": "5997b0f66a8ea191331731be52e6ba395854573727a4d65b3d333832536ed661",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-26",
+          "track_id": "agentic-ai",
+          "order_index": 25,
+          "title": "Unit 2: Introduction to LlamaHub",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/llama-index/llama-hub",
+          "verbatim_body_md": "",
+          "content_sha256": "981ed08d447d99369c5bf890346211c045a52bf8a044ad7b9050e05d3a68720b",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-27",
+          "track_id": "agentic-ai",
+          "order_index": 26,
+          "title": "Unit 2: What are Components in LlamaIndex?",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/llama-index/components",
+          "verbatim_body_md": "",
+          "content_sha256": "8610d530ea2c5a89b7da90030ebf571f289aec6c5260bfe3e0b84aff06811a26",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-28",
+          "track_id": "agentic-ai",
+          "order_index": 27,
+          "title": "Unit 2: Using Tools in LlamaIndex",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/llama-index/tools",
+          "verbatim_body_md": "",
+          "content_sha256": "99a539aefcfd790bcc04f7f29f137a607cc500b3cae57211db7b463679b4dc40",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-29",
+          "track_id": "agentic-ai",
+          "order_index": 28,
+          "title": "Unit 2: Using Agents in LlamaIndex",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/llama-index/agents",
+          "verbatim_body_md": "",
+          "content_sha256": "ab9c8c6b039a57f45bf6c4da0d8877a8d2236919e23aa4965be3b763598f68dc",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-30",
+          "track_id": "agentic-ai",
+          "order_index": 29,
+          "title": "Unit 2: Creating Agentic Workflows in LlamaIndex",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/llama-index/workflows",
+          "verbatim_body_md": "",
+          "content_sha256": "8fa10dfebaa8d0a291062dd0d0954502090b9095ee3d4fee5bb292c0d05715c8",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-31",
+          "track_id": "agentic-ai",
+          "order_index": 30,
+          "title": "Unit 2: Conclusion",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/llama-index/conclusion",
+          "verbatim_body_md": "",
+          "content_sha256": "99811e8edb2557526cc4fb44975d34c9d04a1caa280515178161c4c7c7045326",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-32",
+          "track_id": "agentic-ai",
+          "order_index": 31,
+          "title": "Unit 2: Introduction to LangGraph",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/langgraph/introduction",
+          "verbatim_body_md": "",
+          "content_sha256": "f3692c60b1076e1e6bf3731891c386432cb4fa7d3ee978482422479a719f32a7",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-33",
+          "track_id": "agentic-ai",
+          "order_index": 32,
+          "title": "Unit 2: What is LangGraph?",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/langgraph/when_to_use_langgraph",
+          "verbatim_body_md": "",
+          "content_sha256": "6faacc719d9bc6ab0d8738a6e77737591522ba32cabbd17e39c080ab98f12a67",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-34",
+          "track_id": "agentic-ai",
+          "order_index": 33,
+          "title": "Unit 2: Building Blocks of LangGraph",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/langgraph/building_blocks",
+          "verbatim_body_md": "",
+          "content_sha256": "c41cdb57e30a124b211564b6a45aa9167210697c1879664f0d69d7e64064a91e",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-35",
+          "track_id": "agentic-ai",
+          "order_index": 34,
+          "title": "Unit 2: Building Your First LangGraph",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/langgraph/first_graph",
+          "verbatim_body_md": "",
+          "content_sha256": "8310b4a7533a8f193f3db3494397d2acf487edcd8c44af5f769e6c48c5e36c22",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-36",
+          "track_id": "agentic-ai",
+          "order_index": 35,
+          "title": "Unit 2: Document Analysis Graph",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/langgraph/document_analysis_agent",
+          "verbatim_body_md": "",
+          "content_sha256": "99a31ec63e2c1fa7e860f4e89249a34e17cf69a865f43869baf5a155d5690b1e",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-37",
+          "track_id": "agentic-ai",
+          "order_index": 36,
+          "title": "Unit 2: Conclusion",
+          "source_url": "https://huggingface.co/learn/agents-course/unit2/langgraph/conclusion",
+          "verbatim_body_md": "",
+          "content_sha256": "9fdedebce18807079046a06640099fdcf83e163b3a8fda269306ed34445dd075",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-38",
+          "track_id": "agentic-ai",
+          "order_index": 37,
+          "title": "Unit 3: Introduction to Use Case for Agentic RAG",
           "source_url": "https://huggingface.co/learn/agents-course/unit3/agentic-rag/introduction",
-          "verbatim_body_md": "# Unit 3: Agentic Evaluation and Observability\n\nReliable agent systems measure end-to-end trajectories, not just single prompt outputs.\n\nTrack validation pass rate on Attempt 1 versus post-retry loops, critic precision and recall against adversarial inputs, fallback activation rate, and daily token budget ceilings in automated `pytest` suites.\n\nRead the full original unit on the Hugging Face Agents Course.",
-          "content_sha256": "9dc6d170df0884f33360748d3b4fd3f7601459e4fb1693481c6d0515ea2fde22",
-          "read_time_min": 1
+          "verbatim_body_md": "",
+          "content_sha256": "dfb50ed64a709672f5b7d0dddd69afcb09e12f2323fb73072568bdb762df360e",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-39",
+          "track_id": "agentic-ai",
+          "order_index": 38,
+          "title": "Unit 3: Agentic Retrieval Augmented Generation (RAG)",
+          "source_url": "https://huggingface.co/learn/agents-course/unit3/agentic-rag/agentic-rag",
+          "verbatim_body_md": "",
+          "content_sha256": "2fef7c2ae6c76e205417fb9b358910c354311bf703fb1d77106b282389ce7d57",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-40",
+          "track_id": "agentic-ai",
+          "order_index": 39,
+          "title": "Unit 3: Creating a RAG Tool for Guest Stories",
+          "source_url": "https://huggingface.co/learn/agents-course/unit3/agentic-rag/invitees",
+          "verbatim_body_md": "",
+          "content_sha256": "78897d8c6848611cc242688b30f0f5c808631610b5735fc7d0b14787748e6fd8",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-41",
+          "track_id": "agentic-ai",
+          "order_index": 40,
+          "title": "Unit 3: Building and Integrating Tools for Your Agent",
+          "source_url": "https://huggingface.co/learn/agents-course/unit3/agentic-rag/tools",
+          "verbatim_body_md": "",
+          "content_sha256": "0344a8d0c318548f70566e3b55ff384127eddd25458a93ae63e8672c20c1d96c",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-42",
+          "track_id": "agentic-ai",
+          "order_index": 41,
+          "title": "Unit 3: Creating Your Gala Agent",
+          "source_url": "https://huggingface.co/learn/agents-course/unit3/agentic-rag/agent",
+          "verbatim_body_md": "",
+          "content_sha256": "e293dd0b4adedc3fdb14c661aeee8fdf223e33435376658477836c0aa7527d04",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-43",
+          "track_id": "agentic-ai",
+          "order_index": 42,
+          "title": "Unit 3: Conclusion",
+          "source_url": "https://huggingface.co/learn/agents-course/unit3/agentic-rag/conclusion",
+          "verbatim_body_md": "",
+          "content_sha256": "dc9caf8448a944c37ff81963386ef80453d19c1bab7ce2d307b89407f3c2b396",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-44",
+          "track_id": "agentic-ai",
+          "order_index": 43,
+          "title": "Unit 4: Introduction to the Final Unit",
+          "source_url": "https://huggingface.co/learn/agents-course/unit4/introduction",
+          "verbatim_body_md": "",
+          "content_sha256": "ecc6b369023c067777deea5590cad8a3db6157c9eb325c008d96ae4c9f756c6a",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-45",
+          "track_id": "agentic-ai",
+          "order_index": 44,
+          "title": "Unit 4: What is GAIA?",
+          "source_url": "https://huggingface.co/learn/agents-course/unit4/what-is-gaia",
+          "verbatim_body_md": "",
+          "content_sha256": "505bee366f42e013f6a4213122d5160d5dd14cb4ee0a0a4695c09911cddaa975",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-46",
+          "track_id": "agentic-ai",
+          "order_index": 45,
+          "title": "Unit 4: The Final Hands-On",
+          "source_url": "https://huggingface.co/learn/agents-course/unit4/hands-on",
+          "verbatim_body_md": "",
+          "content_sha256": "464d93d6b86ff9f4fa129166215a3efb718097ab3ca275e495b5d3213a53076b",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-47",
+          "track_id": "agentic-ai",
+          "order_index": 46,
+          "title": "Unit 4: Get Your Certificate Of Excellence",
+          "source_url": "https://huggingface.co/learn/agents-course/unit4/get-your-certificate",
+          "verbatim_body_md": "",
+          "content_sha256": "3bdf55022ab4c365484cc3684ab08c96290c336a9259da05f5141e76b72a9dbf",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-48",
+          "track_id": "agentic-ai",
+          "order_index": 47,
+          "title": "Unit 4: Conclusion of the Course",
+          "source_url": "https://huggingface.co/learn/agents-course/unit4/conclusion",
+          "verbatim_body_md": "",
+          "content_sha256": "b5ecb65e715b9ffbd3960be914496bd4966853977df25fc5fd4be8f544f985ba",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-49",
+          "track_id": "agentic-ai",
+          "order_index": 48,
+          "title": "Unit 4: What Should You Learn Now?",
+          "source_url": "https://huggingface.co/learn/agents-course/unit4/additional-readings",
+          "verbatim_body_md": "",
+          "content_sha256": "3449b496353f5ba4fce15e78d883ae440986e407db31aa0bf217247838f8fc63",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-50",
+          "track_id": "agentic-ai",
+          "order_index": 49,
+          "title": "Bonus Unit 1: Introduction",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit1/introduction",
+          "verbatim_body_md": "",
+          "content_sha256": "5f78d64b593448edac4f82f45400bcfb0470e422ffdcaf424b51e167225600f2",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-51",
+          "track_id": "agentic-ai",
+          "order_index": 50,
+          "title": "Bonus Unit 1: What is Function Calling?",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit1/what-is-function-calling",
+          "verbatim_body_md": "",
+          "content_sha256": "a293c9717f418f6ce16e54fed15e60ea7f119c1ca874d8404c0b03e54a0c7a49",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-52",
+          "track_id": "agentic-ai",
+          "order_index": 51,
+          "title": "Bonus Unit 1: Let's Fine-Tune your model for Function-calling",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit1/fine-tuning",
+          "verbatim_body_md": "",
+          "content_sha256": "c8eb1d3e6ba6eca3473f9f8e1f60cd8c66ea89a0f62169955c8116526fde37a4",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-53",
+          "track_id": "agentic-ai",
+          "order_index": 52,
+          "title": "Bonus Unit 1: Conclusion",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit1/conclusion",
+          "verbatim_body_md": "",
+          "content_sha256": "94f6db592c002209ae342e5f324c9d96186d2d6fda2a3ae90dfef25b60b42e9e",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-54",
+          "track_id": "agentic-ai",
+          "order_index": 53,
+          "title": "Bonus Unit 2: Introduction",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit2/introduction",
+          "verbatim_body_md": "",
+          "content_sha256": "713149f99675318b7d6be1b3fbecaec5439a25821bbfbcd8d9b3a62c21b5cb95",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-55",
+          "track_id": "agentic-ai",
+          "order_index": 54,
+          "title": "Bonus Unit 2: What is agent observability and evaluation?",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit2/what-is-agent-observability-and-evaluation",
+          "verbatim_body_md": "",
+          "content_sha256": "0cd8a12c7e979b196b0368c2b8b487f787569f441a725a18c8ac9d741aab9f5b",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-56",
+          "track_id": "agentic-ai",
+          "order_index": 55,
+          "title": "Bonus Unit 2: Monitoring and evaluating agents",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit2/monitoring-and-evaluating-agents-notebook",
+          "verbatim_body_md": "",
+          "content_sha256": "9ad4f990d3d3143caf6edd7053ee0b10dad017c5322508760e554dd08b7397ef",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-57",
+          "track_id": "agentic-ai",
+          "order_index": 56,
+          "title": "Bonus Unit 3: Introduction",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit3/introduction",
+          "verbatim_body_md": "",
+          "content_sha256": "c1072982a3b47763e66cc5cffb7aa63c3b9dbc5e3df7afeeb80a90f4e67fc414",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-58",
+          "track_id": "agentic-ai",
+          "order_index": 57,
+          "title": "Bonus Unit 3: The State of the Art in Using LLMs in Games",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit3/state-of-art",
+          "verbatim_body_md": "",
+          "content_sha256": "cc34b84103a9a24222e1bf318ca0cec113323d200b79fce7d9a5b72787dabde0",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-59",
+          "track_id": "agentic-ai",
+          "order_index": 58,
+          "title": "Bonus Unit 3: From LLMs to AI Agents",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit3/from-llm-to-agents",
+          "verbatim_body_md": "",
+          "content_sha256": "9d551e09aad2801442c5c4c94f73ebcec12df8d18f7d8826d07c0781c96f4469",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-60",
+          "track_id": "agentic-ai",
+          "order_index": 59,
+          "title": "Bonus Unit 3: Build Your Own Pokémon Battle Agent",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit3/building_your_pokemon_agent",
+          "verbatim_body_md": "",
+          "content_sha256": "1d42bbf92f9d281d1a690109509f27c27dfae8affbdba2ef7a1e09cccdf2959a",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-61",
+          "track_id": "agentic-ai",
+          "order_index": 60,
+          "title": "Bonus Unit 3: Launching Your Pokémon Battle Agent",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit3/launching_agent_battle",
+          "verbatim_body_md": "",
+          "content_sha256": "787295b2fd713b7d7a3cd21b80b983d0c632db6c1f3eb251db3428bc2ee70507",
+          "read_time_min": 8
+        },
+        {
+          "id": "agentic-62",
+          "track_id": "agentic-ai",
+          "order_index": 61,
+          "title": "Bonus Unit 3: Conclusion",
+          "source_url": "https://huggingface.co/learn/agents-course/bonus-unit3/conclusion",
+          "verbatim_body_md": "",
+          "content_sha256": "f447ff17212a7e2e89f16e8d1e69aac72c1a65ef29024d543003e5e8b3d65404",
+          "read_time_min": 8
         }
       ]
     },
     {
       "id": "economics",
       "title": "Core Economics",
-      "source_repo_or_url": "https://www.core-econ.org/the-economy/",
+      "source_repo_or_url": "https://www.core-econ.org/the-economy/v1/book/text/0-3-contents.html",
       "current_index": 0,
       "completed_on_date": null,
       "is_paused": false,
@@ -124,41 +1054,221 @@
           "id": "econ-01",
           "track_id": "economics",
           "order_index": 0,
-          "title": "Incentives and Opportunity Cost",
+          "title": "Chapter 1: The capitalist revolution",
           "source_url": "https://www.core-econ.org/the-economy/v1/book/text/01.html",
-          "verbatim_body_md": "# Incentives and Opportunity Cost\n\nEvery choice carries an opportunity cost: the value of the next-best alternative you give up by picking this option.\n\n## Thinking at the Margin\nRational decisions weigh marginal benefit against marginal cost rather than sunk costs that cannot be recovered. Understanding incentives explains why systems behave the way participants are rewarded to act, not merely the way designers hoped they would.\n\nRead the full original chapter at CORE Econ.",
-          "content_sha256": "5e9cc7d34027bff14e0b1dbe92be1512a14c9aaddcceff4a16d25025702cc2b6",
-          "read_time_min": 1
+          "verbatim_body_md": "",
+          "content_sha256": "3b329f7fcfc1d42604955a2eb52c4c6f555850d84ef42de3083d546065cb0283",
+          "read_time_min": 8
         },
         {
           "id": "econ-02",
           "track_id": "economics",
           "order_index": 1,
-          "title": "Supply, Demand, and Price Signals",
-          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/08.html",
-          "verbatim_body_md": "# Supply, Demand, and Price Signals\n\nPrices coordinate dispersed information across buyers and sellers without requiring a central planner.\n\nWhen scarcity rises, higher prices simultaneously incentivize producers to expand supply and encourage consumers to conserve or seek substitutes. Price ceilings and floors distort those feedback signals and routinely produce predictable shortages or surpluses.\n\nRead the full original chapter at CORE Econ.",
-          "content_sha256": "7569298edda7d1e9ae65cfa97cb71d75700eb8a657d97f0c86bf1a2fdf1fe91a",
-          "read_time_min": 1
+          "title": "Chapter 2: Technology, population, and growth",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/02.html",
+          "verbatim_body_md": "",
+          "content_sha256": "26770213dbb8c96d9b26f516a0eb072b8c074b262bffc5718db69ae1e70a9217",
+          "read_time_min": 8
         },
         {
           "id": "econ-03",
           "track_id": "economics",
           "order_index": 2,
-          "title": "Inflation, Interest Rates, and Monetary Policy",
-          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/15.html",
-          "verbatim_body_md": "# Inflation, Interest Rates, and Monetary Policy\n\nInflation measures the sustained rise in the general price level — equivalently, the erosion of money's purchasing power over time.\n\nCentral banks influence aggregate demand primarily by adjusting short-term nominal interest rates relative to expected inflation (the real interest rate), balancing price stability against employment.\n\nRead the full original chapter at CORE Econ.",
-          "content_sha256": "ef56177cee62ac5008e62948a85371749bc72f6cd0fae6b91f6323843df172d5",
-          "read_time_min": 1
+          "title": "Chapter 3: Scarcity, work, and choice",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/03.html",
+          "verbatim_body_md": "",
+          "content_sha256": "47001635a51d19894dfdb633654ce0b9c52cb23292be250d9de618ebf0ade282",
+          "read_time_min": 8
         },
         {
           "id": "econ-04",
           "track_id": "economics",
           "order_index": 3,
-          "title": "Game Theory and Strategic Interaction",
+          "title": "Chapter 4: Social interactions",
           "source_url": "https://www.core-econ.org/the-economy/v1/book/text/04.html",
-          "verbatim_body_md": "# Game Theory and Strategic Interaction\n\nWhen your best action depends on what others choose, economic reasoning shifts to strategic interaction.\n\nIn a Nash equilibrium, no player can improve their payoff by unilaterally changing strategy. Repeated interactions, credible commitments, and aligned reputations frequently sustain cooperation even in one-shot Prisoner's Dilemma settings.\n\nRead the full original chapter at CORE Econ.",
-          "content_sha256": "869c2500541122691735e4e62cc4e84f3b990a3cf8a61d8117e9383b940c035d",
-          "read_time_min": 1
+          "verbatim_body_md": "",
+          "content_sha256": "9ed9e2c1272da2c4f546aa101139a5b8b9963c3ae60ec4b20299d043c1bc454f",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-05",
+          "track_id": "economics",
+          "order_index": 4,
+          "title": "Chapter 5: Property and power: Mutual gains and conflict",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/05.html",
+          "verbatim_body_md": "",
+          "content_sha256": "6b6b774b7c1d00b6804e15b3b20a1537f8f7b2b87080c7e6570d950307821e75",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-06",
+          "track_id": "economics",
+          "order_index": 5,
+          "title": "Chapter 6: The firm: Owners, managers, and employees",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/06.html",
+          "verbatim_body_md": "",
+          "content_sha256": "a512b1a86d728408970a08b0fd53964b2501739a62a0d0235c35a15d0f71ea74",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-07",
+          "track_id": "economics",
+          "order_index": 6,
+          "title": "Chapter 7: The firm and its customers",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/07.html",
+          "verbatim_body_md": "",
+          "content_sha256": "ca13b03a8e8809caeb229c7dc3f0035cb5bbf64cc4d585ca62a6f829af1c0c95",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-08",
+          "track_id": "economics",
+          "order_index": 7,
+          "title": "Chapter 8: Supply and demand: Price-taking and competitive markets",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/08.html",
+          "verbatim_body_md": "",
+          "content_sha256": "e99073f5d761f8d315cbd3cdc36362981bc5048de240ffe38dd2ec8cdbe0f0ca",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-09",
+          "track_id": "economics",
+          "order_index": 8,
+          "title": "Chapter 9: The labour market: Wages, profits, and unemployment",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/09.html",
+          "verbatim_body_md": "",
+          "content_sha256": "c8acf57014a7626c8929af8aff9279e1ddc61aa32c6b1869a9a55060f4f3567e",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-10",
+          "track_id": "economics",
+          "order_index": 9,
+          "title": "Chapter 10: Banks, money, and the credit market",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/10.html",
+          "verbatim_body_md": "",
+          "content_sha256": "afa27b249c88da65f7f19a0b651b056215c9cbef047ea3598e9314be7c5fd827",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-11",
+          "track_id": "economics",
+          "order_index": 10,
+          "title": "Chapter 11: Rent-seeking, price-setting, and market dynamics",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/11.html",
+          "verbatim_body_md": "",
+          "content_sha256": "381c5aa688de3dfb50ea3394dc169412180849a027095ec2336a2d5ffd939077",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-12",
+          "track_id": "economics",
+          "order_index": 11,
+          "title": "Chapter 12: Markets, efficiency, and public policy",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/12.html",
+          "verbatim_body_md": "",
+          "content_sha256": "b9db7691a6fea47e00f1f626efea402b17fc9f643ac1ac6ee63a509f14b5b7fa",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-13",
+          "track_id": "economics",
+          "order_index": 12,
+          "title": "Chapter 13: Economic fluctuations and unemployment",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/13.html",
+          "verbatim_body_md": "",
+          "content_sha256": "986b40b4453f0b307e44c4510cdb69c2087b1b76bfc1ada9cdae77530e2f2432",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-14",
+          "track_id": "economics",
+          "order_index": 13,
+          "title": "Chapter 14: Unemployment and fiscal policy",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/14.html",
+          "verbatim_body_md": "",
+          "content_sha256": "fc82ca8b9c0a8899c78fb67088e437435d6a878b99c19a054ec4f62f2027af45",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-15",
+          "track_id": "economics",
+          "order_index": 14,
+          "title": "Chapter 15: Inflation, unemployment, and monetary policy",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/15.html",
+          "verbatim_body_md": "",
+          "content_sha256": "438e3c82e752a5b1fa748a8f1db04723c5257d218a042903e3dacae4d750de8e",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-16",
+          "track_id": "economics",
+          "order_index": 15,
+          "title": "Chapter 16: Technological progress, employment, and living standards in the long run",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/16.html",
+          "verbatim_body_md": "",
+          "content_sha256": "7ea6a7890ad5193344c69e94e816c9dc6aad7fa64c86bb27277b760ffdf5ef7d",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-17",
+          "track_id": "economics",
+          "order_index": 16,
+          "title": "Chapter 17: History, instability, and growth",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/17.html",
+          "verbatim_body_md": "",
+          "content_sha256": "417f8a10d5a95da9370ec4461e91df1557084bfa19bcb19195b7d762ecd8ee16",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-18",
+          "track_id": "economics",
+          "order_index": 17,
+          "title": "Chapter 18: Global economy",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/18.html",
+          "verbatim_body_md": "",
+          "content_sha256": "2af29498572fe94b2ce2016e9ded7ae4cf620a7c7092ed2a7318b5fc7cc4ebbb",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-19",
+          "track_id": "economics",
+          "order_index": 18,
+          "title": "Chapter 19: Inequality",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/19.html",
+          "verbatim_body_md": "",
+          "content_sha256": "488a801d7b1374803c37a1eafccd9eccfcfdb4ff460e6cef0cd8ff731dec3e06",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-20",
+          "track_id": "economics",
+          "order_index": 19,
+          "title": "Chapter 20: Environment",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/20.html",
+          "verbatim_body_md": "",
+          "content_sha256": "953d5a7fec9409424a3a029ef8d145d84f362eb517e22c5af208265b059ea586",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-21",
+          "track_id": "economics",
+          "order_index": 20,
+          "title": "Chapter 21: Innovation",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/21.html",
+          "verbatim_body_md": "",
+          "content_sha256": "ac4ee869fa540d83a15377b797cbf1ae57fcb05efd3a00de00a51db96a15c415",
+          "read_time_min": 8
+        },
+        {
+          "id": "econ-22",
+          "track_id": "economics",
+          "order_index": 21,
+          "title": "Chapter 22: Politics and policy",
+          "source_url": "https://www.core-econ.org/the-economy/v1/book/text/22.html",
+          "verbatim_body_md": "",
+          "content_sha256": "d741d3654d91117676760c48eccf9647ac793a65adab90ea6c099346f59abb19",
+          "read_time_min": 8
         }
       ]
     }

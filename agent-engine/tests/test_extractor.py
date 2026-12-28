@@ -92,3 +92,27 @@ def test_default_lead_excerpt_skips_closed_single_block_code_fence() -> None:
 
 def test_inline_backtick_span_does_not_break_fence_balance() -> None:
     assert check_balanced_code_fences("```code``` is an inline span on a single line.")
+
+
+def test_paul_graham_layout_table_and_gif_banner_stripped() -> None:
+    prose = " ".join(
+        ["Great new ideas grow out of genuine curiosity about hard unsolved problems."] * 16
+    )
+    pg_html = f"""
+    <html><head><title>How to Get New Ideas</title></head>
+    <body>
+      <table><tr>
+        <td><img src="https://s.turbifycdn.com/aah/paulgraham/bel-7.gif"></td>
+        <td><img src="https://sep.turbifycdn.com/ca/Img/trans_1x1.gif"></td>
+        <td>
+          <img alt="How to Get New Ideas" src="https://s.turbifycdn.com/aah/paulgraham/how.gif">
+          <font size="2" face="verdana">{prose}</font>
+        </td>
+      </tr></table>
+    </body></html>
+    """
+    result = extract_from_html(pg_html, "https://paulgraham.com/getideas.html")
+    excerpt = extract_default_lead_excerpt(result.verbatim_body_md)
+    assert ".gif" not in excerpt.lower()
+    assert "turbifycdn" not in excerpt.lower()
+    assert "Great new ideas grow out of genuine curiosity" in excerpt

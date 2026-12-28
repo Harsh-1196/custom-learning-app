@@ -1,0 +1,409 @@
+{
+  "schema_version": "1.2.0",
+  "date_key": "2026-12-28",
+  "generated_at": "2026-12-28T08:48:04.991745Z",
+  "editions": [
+    {
+      "schema_version": "1.2.0",
+      "date_key": "2026-12-28",
+      "status": "FALLBACK",
+      "is_revealed": false,
+      "articles": [
+        {
+          "id": "2026-12-28-tech_history-970c0138",
+          "slot": "TECH_HISTORY",
+          "title": "Power-Hungry Data Centers Welcome Analog Chips in 2027",
+          "author": "Rahul Rao",
+          "source_name": "IEEE Spectrum",
+          "canonical_url": "https://spectrum.ieee.org/analog-ai-chips",
+          "lead_excerpt": "Engineers repurpose the low-power tech for large language models",
+          "takeaway_note": null,
+          "read_time_min": 7,
+          "verbatim_body_md": "",
+          "content_sha256": "39992ffea141c6fbe1b58ebd12b2ac8b734e0b5602eb82caf692b04495a80077",
+          "curation_score": null,
+          "is_saved": false,
+          "feedback": "NONE"
+        },
+        {
+          "id": "2026-12-28-ai_eng-4faf247c",
+          "slot": "AI_ENG",
+          "title": "Replacing the old battery on rechargeable bike lights",
+          "author": "Julia Evans",
+          "source_name": "Julia Evans",
+          "canonical_url": "https://jvns.ca/blog/2026/09/27/replacing-the-old-battery-on-rechargeable-bike-lights",
+          "lead_excerpt": "Hello! Recently I needed bike lights for my bike.",
+          "takeaway_note": null,
+          "read_time_min": 5,
+          "verbatim_body_md": "",
+          "content_sha256": "e2868a46ccd9e1cca4b2e26c3b43e8c15d43e149399c1dace899d34e18bf2900",
+          "curation_score": null,
+          "is_saved": false,
+          "feedback": "NONE"
+        },
+        {
+          "id": "2026-12-28-startup_prod-4e17965f",
+          "slot": "STARTUP_PROD",
+          "title": "The Need to Read",
+          "author": null,
+          "source_name": "Paul Graham",
+          "canonical_url": "http://www.paulgraham.com/read.html",
+          "lead_excerpt": "In the science fiction books I read as a kid, reading had often been replaced by some more efficient way of acquiring knowledge. Mysterious \"tapes\" would load it into one's brain like a program being loaded into a computer.",
+          "takeaway_note": "Focus on fundamentals that compound over time.",
+          "read_time_min": 2,
+          "verbatim_body_md": "",
+          "content_sha256": "1b75a23304a11679b14916b3027e66c387d14fcc94a5caf9623fa70c59b42b10",
+          "curation_score": null,
+          "is_saved": false,
+          "feedback": "NONE"
+        }
+      ],
+      "quick_reads": [
+        {
+          "id": "2026-12-28-quick-2f1792d1",
+          "title": "Humanoid Robots Take a Step Back From Legs",
+          "author": "Evan Ackerman",
+          "source_name": "IEEE Spectrum",
+          "canonical_url": "https://spectrum.ieee.org/wheeled-humanoid-robot",
+          "lead_excerpt": "2027 will see more wheeled humanoids in a bid to improve safety",
+          "read_time_min": 6,
+          "content_sha256": "e08b4736be8f9a2e2cfb81bfafe384ea181c246c5c83b4d36ce1b2b028cdea49",
+          "is_saved": false
+        },
+        {
+          "id": "2026-12-28-quick-8b034b7a",
+          "title": "Guarding the Planet from Solar Storms",
+          "author": "Tereza Pultarova",
+          "source_name": "IEEE Spectrum",
+          "canonical_url": "https://spectrum.ieee.org/guarding-from-solar-storms",
+          "lead_excerpt": "In 2027, a cubesat will test a new way to alert power grids",
+          "read_time_min": 5,
+          "content_sha256": "01b8a14b8104c5a2498502b9f2412f3226bee687a7c853dfc370e15371918de1",
+          "is_saved": false
+        },
+        {
+          "id": "2026-12-28-quick-98ef346b",
+          "title": "Learning a few things about running SQLite",
+          "author": "Julia Evans",
+          "source_name": "Julia Evans",
+          "canonical_url": "https://jvns.ca/blog/2026/07/17/learning-about-running-sqlite",
+          "lead_excerpt": "Hello! I’ve been working on a Django site recently, and I decided to use SQLite as the database.",
+          "read_time_min": 5,
+          "content_sha256": "950e56af2d51cf0f8a8f17acfb2c8363eb50c8a3677f81ccd79fbf606ca8c795",
+          "is_saved": false
+        }
+      ],
+      "ai_picks": [
+        {
+          "id": "pick-vllm",
+          "title": "vLLM (PagedAttention)",
+          "source_name": "GitHub",
+          "canonical_url": "https://github.com/vllm-project/vllm",
+          "what_it_is": "High-throughput, memory-efficient inference and serving engine for LLMs.",
+          "why_it_matters": "Understanding PagedAttention and continuous batching is foundational for shipping low-latency AI backends."
+        },
+        {
+          "id": "pick-smolagents",
+          "title": "Hugging Face smolagents",
+          "source_name": "GitHub",
+          "canonical_url": "https://github.com/huggingface/smolagents",
+          "what_it_is": "Lightweight library for building tool-calling and code-executing agents with minimal abstraction.",
+          "why_it_matters": "Makes agent loops transparent and easy to inspect without hiding prompt state behind heavy frameworks."
+        },
+        {
+          "id": "pick-llamacpp",
+          "title": "llama.cpp",
+          "source_name": "GitHub",
+          "canonical_url": "https://github.com/ggml-org/llama.cpp",
+          "what_it_is": "C/C++ LLM inference runtime supporting quantization across CPUs, GPUs, and edge hardware.",
+          "why_it_matters": "Lets builders benchmark quantized models locally with zero API cost and clear memory tradeoffs."
+        }
+      ],
+      "history_highlight": {
+        "year": 1969,
+        "title": "First ARPANET Host-to-Host Message",
+        "narrative": "Researchers at UCLA attempted to send the word LOGIN to Stanford Research Institute over ARPANET; the system crashed after LO, inadvertently creating the first packet-switched network message.",
+        "source_url": "https://en.wikipedia.org/wiki/ARPANET"
+      },
+      "maker_spark": null,
+      "book_hook": {
+        "book_title": "Designing Data-Intensive Applications",
+        "author": "Martin Kleppmann",
+        "hook": "Reliability is not about preventing every fault; it is about designing systems that continue to work correctly even when individual components fail."
+      },
+      "dsa_anchor": "Binary Search on Answer — identify monotonic predicates to turn optimization into O(n log M) search.",
+      "exercise_cue": "2 minutes of shoulder mobility + 15 bodyweight squats.",
+      "generated_at": "2026-12-28T08:47:48.977843Z"
+    },
+    {
+      "schema_version": "1.2.0",
+      "date_key": "2026-12-27",
+      "status": "FALLBACK",
+      "is_revealed": false,
+      "articles": [
+        {
+          "id": "2026-12-27-tech_history-e3376dc5",
+          "slot": "TECH_HISTORY",
+          "title": "IEEE Commemorates 150 Years of the Telephone",
+          "author": "Joanna Goodrich",
+          "source_name": "IEEE Spectrum",
+          "canonical_url": "https://spectrum.ieee.org/ieee-150-years-telephone",
+          "lead_excerpt": "You might not think twice about calling your distant friends and family to share news.",
+          "takeaway_note": null,
+          "read_time_min": 7,
+          "verbatim_body_md": "",
+          "content_sha256": "4f643f06dd5fb11cb2922b87538edd471f108e28c68a232763bf7afa17709a55",
+          "curation_score": null,
+          "is_saved": false,
+          "feedback": "NONE"
+        },
+        {
+          "id": "2026-12-27-ai_eng-b73907d4",
+          "slot": "AI_ENG",
+          "title": "Some more things about Django I've been enjoying",
+          "author": "Julia Evans",
+          "source_name": "Julia Evans",
+          "canonical_url": "https://jvns.ca/blog/2026/07/21/more-nice-django-things",
+          "lead_excerpt": "Hello! I’m on a funny journey right now where I’m trying to learn how to make websites in a sort of 2010 style, where I have an SQL database and render some HTML on the backend.",
+          "takeaway_note": null,
+          "read_time_min": 7,
+          "verbatim_body_md": "",
+          "content_sha256": "0ac74572108f62a3e068182721ee74b7019366241885d35eb279ecb1455f780f",
+          "curation_score": null,
+          "is_saved": false,
+          "feedback": "NONE"
+        },
+        {
+          "id": "2026-12-27-startup_prod-b2d2eeee",
+          "slot": "STARTUP_PROD",
+          "title": "What You (Want to)* Want",
+          "author": null,
+          "source_name": "Paul Graham",
+          "canonical_url": "http://www.paulgraham.com/want.html",
+          "lead_excerpt": "Since I was about 9 I've been puzzled by the apparent contradiction between being made of matter that behaves in a predictable way, and the feeling that I could choose to do whatever I wanted.",
+          "takeaway_note": "Focus on fundamentals that compound over time.",
+          "read_time_min": 2,
+          "verbatim_body_md": "",
+          "content_sha256": "7c367787aba5df7c36ae28bbdd0bc9700c205bcc72c81734299f93d9dad9bc11",
+          "curation_score": null,
+          "is_saved": false,
+          "feedback": "NONE"
+        }
+      ],
+      "quick_reads": [
+        {
+          "id": "2026-12-27-quick-002dfeab",
+          "title": "IEEE Virtual Career Fair Connected 11,000 Engineers With Jobs",
+          "author": "Abir Chermiti",
+          "source_name": "IEEE Spectrum",
+          "canonical_url": "https://spectrum.ieee.org/career",
+          "lead_excerpt": "For engineering graduates and experienced professionals alike, finding the right career opportunity often depends on access to employers, professional networks, and information...",
+          "read_time_min": 5,
+          "content_sha256": "e81d55b382fb68ff151edcbd39f3a01b8000a8dbc3e588686b5e7a97df53daa9",
+          "is_saved": false
+        },
+        {
+          "id": "2026-12-27-quick-7f6d1f5d",
+          "title": "China’s Memory-Chip Makers Will Take on the World in 2027",
+          "author": "Matthew S. Smith",
+          "source_name": "IEEE Spectrum",
+          "canonical_url": "https://spectrum.ieee.org/chinese-memory-industry",
+          "lead_excerpt": "But their advances won’t solve the memory-chip shortage caused by the AI boom",
+          "read_time_min": 6,
+          "content_sha256": "aa9b0c073a556608004b4be461da9f010cf7e4c3d0301fbda5ba1e435bb56c17",
+          "is_saved": false
+        },
+        {
+          "id": "2026-12-27-quick-d0f49b9a",
+          "title": "California Compels Big Tech to Label Media to Reveal Deepfakes",
+          "author": "Lucas Laursen",
+          "source_name": "IEEE Spectrum",
+          "canonical_url": "https://spectrum.ieee.org/california-deepfake-law",
+          "lead_excerpt": "AI labeling’s rocky start set the stage for stronger watermarking in 2027",
+          "read_time_min": 4,
+          "content_sha256": "0a7d4820b3f5ffe4710ebd15d80514da999c441a2acf08d06f04f4796c720739",
+          "is_saved": false
+        }
+      ],
+      "ai_picks": [
+        {
+          "id": "pick-vllm",
+          "title": "vLLM (PagedAttention)",
+          "source_name": "GitHub",
+          "canonical_url": "https://github.com/vllm-project/vllm",
+          "what_it_is": "High-throughput, memory-efficient inference and serving engine for LLMs.",
+          "why_it_matters": "Understanding PagedAttention and continuous batching is foundational for shipping low-latency AI backends."
+        },
+        {
+          "id": "pick-smolagents",
+          "title": "Hugging Face smolagents",
+          "source_name": "GitHub",
+          "canonical_url": "https://github.com/huggingface/smolagents",
+          "what_it_is": "Lightweight library for building tool-calling and code-executing agents with minimal abstraction.",
+          "why_it_matters": "Makes agent loops transparent and easy to inspect without hiding prompt state behind heavy frameworks."
+        },
+        {
+          "id": "pick-llamacpp",
+          "title": "llama.cpp",
+          "source_name": "GitHub",
+          "canonical_url": "https://github.com/ggml-org/llama.cpp",
+          "what_it_is": "C/C++ LLM inference runtime supporting quantization across CPUs, GPUs, and edge hardware.",
+          "why_it_matters": "Lets builders benchmark quantized models locally with zero API cost and clear memory tradeoffs."
+        }
+      ],
+      "history_highlight": {
+        "year": 1971,
+        "title": "First Edition of Unix Published",
+        "narrative": "Ken Thompson and Dennis Ritchie released the first edition of the Unix Programmer's Manual at Bell Labs, popularizing composable small tools and plain-text pipelines.",
+        "source_url": "https://en.wikipedia.org/wiki/Unix"
+      },
+      "maker_spark": {
+        "title": "Analog Pomodoro Timer Knob",
+        "platform": "Arduino",
+        "idea": "Pair a rotary encoder with an OLED screen and quiet piezo buzzer on an Arduino Nano to start 25-minute focus blocks with zero phone contact.",
+        "difficulty": "Beginner",
+        "reference_url": "https://docs.arduino.cc/"
+      },
+      "book_hook": {
+        "book_title": "The Art of Doing Science and Engineering",
+        "author": "Richard W. Hamming",
+        "hook": "If you do not work on an important problem in your field, it is unlikely you will do important work."
+      },
+      "dsa_anchor": "Sliding Window — contrast fixed-size vs. variable-size window shrinking conditions.",
+      "exercise_cue": "10 pushups or a 10-minute brisk walk after reading.",
+      "generated_at": "2026-12-28T08:47:58.257283Z"
+    },
+    {
+      "schema_version": "1.2.0",
+      "date_key": "2026-12-26",
+      "status": "FALLBACK",
+      "is_revealed": false,
+      "articles": [
+        {
+          "id": "2026-12-26-tech_history-e1d252ea",
+          "slot": "TECH_HISTORY",
+          "title": "Can Microfluidics Solve the Biggest Data Center Cooling Challenges?",
+          "author": "The Lee Company",
+          "source_name": "IEEE Spectrum",
+          "canonical_url": "https://spectrum.ieee.org/ai-data-center-microfluidics-cooling",
+          "lead_excerpt": "*This article is brought to you by [The Lee Company](https://www.theleeco.com/).*",
+          "takeaway_note": null,
+          "read_time_min": 10,
+          "verbatim_body_md": "",
+          "content_sha256": "015926300c7ee66a6ed4912cf2648d8ac4cf3775be3ff4582f5d4d510a49abdb",
+          "curation_score": null,
+          "is_saved": false,
+          "feedback": "NONE"
+        },
+        {
+          "id": "2026-12-26-ai_eng-4e56cc06",
+          "slot": "AI_ENG",
+          "title": "Moving away from Tailwind, and learning to structure my CSS",
+          "author": "Julia Evans",
+          "source_name": "Julia Evans",
+          "canonical_url": "https://jvns.ca/blog/2026/05/15/moving-away-from-tailwind--and-learning-to-structure-my-css-",
+          "lead_excerpt": "Hello! 8 years ago, I [wrote excitedly about discovering Tailwind](https://jvns.ca/blog/2018/11/01/tailwind--write-css-without-the-css/).",
+          "takeaway_note": null,
+          "read_time_min": 10,
+          "verbatim_body_md": "",
+          "content_sha256": "2aa31a640e4f0e052c67a020f4701c6644f1494ec0bbdcacd3b394df09a500a6",
+          "curation_score": null,
+          "is_saved": false,
+          "feedback": "NONE"
+        },
+        {
+          "id": "2026-12-26-startup_prod-0f4594d2",
+          "slot": "STARTUP_PROD",
+          "title": "Alien Truth",
+          "author": null,
+          "source_name": "Paul Graham",
+          "canonical_url": "http://www.paulgraham.com/alien.html",
+          "lead_excerpt": "If there were intelligent beings elsewhere in the universe, they'd share certain truths in common with us. The truths of mathematics would be the same, because they're true by definition.",
+          "takeaway_note": "Focus on fundamentals that compound over time.",
+          "read_time_min": 3,
+          "verbatim_body_md": "",
+          "content_sha256": "d95d0f0ffb1d7b804537cb1ec7e39169ac451efca0c7793c3a1077ac0930587d",
+          "curation_score": null,
+          "is_saved": false,
+          "feedback": "NONE"
+        }
+      ],
+      "quick_reads": [
+        {
+          "id": "2026-12-26-quick-3ef9a2a6",
+          "title": "Links to CSS colour palettes",
+          "author": "Julia Evans",
+          "source_name": "Julia Evans",
+          "canonical_url": "https://jvns.ca/blog/2026/05/04/css-colour-palettes",
+          "lead_excerpt": "A while back I decided to stop using Tailwind for new projects and to just write vanilla CSS instead.",
+          "read_time_min": 1,
+          "content_sha256": "c18c7f88e325e7173243efc653890cee4ce80d97adfea5930636a436041416f5",
+          "is_saved": false
+        },
+        {
+          "id": "2026-12-26-quick-11b3f011",
+          "title": "Examples for the tcpdump and dig man pages",
+          "author": "Julia Evans",
+          "source_name": "Julia Evans",
+          "canonical_url": "https://jvns.ca/blog/2026/03/10/examples-for-the-tcpdump-and-dig-man-pages",
+          "lead_excerpt": "Hello!",
+          "read_time_min": 3,
+          "content_sha256": "1d2ef2423182dc505c2d29fb313a2a1e6a87a71c75db724f8e8496c6ba65e784",
+          "is_saved": false
+        },
+        {
+          "id": "2026-12-26-quick-6e241fbd",
+          "title": "Some notes on starting to use Django",
+          "author": "Julia Evans",
+          "source_name": "Julia Evans",
+          "canonical_url": "https://jvns.ca/blog/2026/01/27/some-notes-on-starting-to-use-django",
+          "lead_excerpt": "Hello! One of my favourite things is starting to learn an Old Boring Technology that I’ve never tried before but that has been around for 20+ years.",
+          "read_time_min": 5,
+          "content_sha256": "1bda64342067a2d933d20803b66cd25afe3951b896242373279492a0409b8ba0",
+          "is_saved": false
+        }
+      ],
+      "ai_picks": [
+        {
+          "id": "pick-vllm",
+          "title": "vLLM (PagedAttention)",
+          "source_name": "GitHub",
+          "canonical_url": "https://github.com/vllm-project/vllm",
+          "what_it_is": "High-throughput, memory-efficient inference and serving engine for LLMs.",
+          "why_it_matters": "Understanding PagedAttention and continuous batching is foundational for shipping low-latency AI backends."
+        },
+        {
+          "id": "pick-smolagents",
+          "title": "Hugging Face smolagents",
+          "source_name": "GitHub",
+          "canonical_url": "https://github.com/huggingface/smolagents",
+          "what_it_is": "Lightweight library for building tool-calling and code-executing agents with minimal abstraction.",
+          "why_it_matters": "Makes agent loops transparent and easy to inspect without hiding prompt state behind heavy frameworks."
+        },
+        {
+          "id": "pick-llamacpp",
+          "title": "llama.cpp",
+          "source_name": "GitHub",
+          "canonical_url": "https://github.com/ggml-org/llama.cpp",
+          "what_it_is": "C/C++ LLM inference runtime supporting quantization across CPUs, GPUs, and edge hardware.",
+          "why_it_matters": "Lets builders benchmark quantized models locally with zero API cost and clear memory tradeoffs."
+        }
+      ],
+      "history_highlight": {
+        "year": 1969,
+        "title": "First ARPANET Host-to-Host Message",
+        "narrative": "Researchers at UCLA attempted to send the word LOGIN to Stanford Research Institute over ARPANET; the system crashed after LO, inadvertently creating the first packet-switched network message.",
+        "source_url": "https://en.wikipedia.org/wiki/ARPANET"
+      },
+      "maker_spark": null,
+      "book_hook": {
+        "book_title": "Designing Data-Intensive Applications",
+        "author": "Martin Kleppmann",
+        "hook": "Reliability is not about preventing every fault; it is about designing systems that continue to work correctly even when individual components fail."
+      },
+      "dsa_anchor": "Topological Sort — compare Kahn's BFS indegree queue with DFS post-order cycle detection.",
+      "exercise_cue": "Step outside for 10 minutes without headphones or phone.",
+      "generated_at": "2026-12-28T08:48:04.991199Z"
+    }
+  ]
+}

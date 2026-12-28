@@ -50,9 +50,23 @@ class EditionSyncController(
 
         val remainingMs = (deadlineMs - System.currentTimeMillis()).coerceAtLeast(0L)
         if (remainingMs >= 250L) {
-            val fetchedSyllabus = try {
+            val fetchedPool = try {
                 withTimeoutOrNull(remainingMs) {
-                    fetcher.fetchSyllabus(trimmed, remainingMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+                    fetcher.fetchEditionsPool(trimmed, remainingMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+                }
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+                null
+            }
+            fetchedPool?.let { pool -> repository.upsertEditionsPool(pool) }
+        }
+
+        val remainingForSyllabusMs = (deadlineMs - System.currentTimeMillis()).coerceAtLeast(0L)
+        if (remainingForSyllabusMs >= 250L) {
+            val fetchedSyllabus = try {
+                withTimeoutOrNull(remainingForSyllabusMs) {
+                    fetcher.fetchSyllabus(trimmed, remainingForSyllabusMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
                 }
             } catch (ce: CancellationException) {
                 throw ce

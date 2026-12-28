@@ -65,13 +65,13 @@ def verify_and_index_track(
         last_error: str = ""
 
         if offline or fetch_fn is None:
-            candidate_body = snapshot_md
-            if not candidate_body:
-                last_error = f"Empty offline snapshot for lesson {lesson_id}"
-            elif not check_balanced_code_fences(candidate_body):
+            if not snapshot_md:
+                # Link-only mode: keep exact upstream URL & title without fetching body into app.
+                verified_body = ""
+            elif not check_balanced_code_fences(snapshot_md):
                 last_error = f"Unbalanced Markdown code fences in offline snapshot for {lesson_id}"
             else:
-                verified_body = candidate_body
+                verified_body = snapshot_md
         else:
             for _attempt in range(1, max_retries + 1):
                 try:
@@ -97,6 +97,8 @@ def verify_and_index_track(
                 f"Track {track_id!r} lesson {lesson_id!r} failed integrity checks: {last_error}"
             )
 
+        sha_input = verified_body if verified_body else f"{source_url}\n{title}"
+        est_min = estimate_read_time_min(verified_body) if verified_body else 8
         lessons.append(
             LessonItem(
                 id=lesson_id,
@@ -105,8 +107,8 @@ def verify_and_index_track(
                 title=title,
                 source_url=source_url,
                 verbatim_body_md=verified_body,
-                content_sha256=compute_content_sha256(verified_body),
-                read_time_min=estimate_read_time_min(verified_body),
+                content_sha256=compute_content_sha256(sha_input),
+                read_time_min=est_min,
             )
         )
 

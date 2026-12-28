@@ -99,7 +99,7 @@ data class BookHook(
 
 @Serializable
 data class DailyEdition(
-    @SerialName("schema_version") val schemaVersion: String = "1.1.0",
+    @SerialName("schema_version") val schemaVersion: String = "1.2.0",
     @SerialName("date_key") val dateKey: String,
     val status: EditionStatus,
     @SerialName("is_revealed") val isRevealed: Boolean = false,
@@ -115,13 +115,21 @@ data class DailyEdition(
 )
 
 @Serializable
+data class EditionsPool(
+    @SerialName("schema_version") val schemaVersion: String = "1.2.0",
+    @SerialName("date_key") val dateKey: String,
+    @SerialName("generated_at") val generatedAt: String,
+    val editions: List<DailyEdition>,
+)
+
+@Serializable
 data class LessonItem(
     val id: String,
     @SerialName("track_id") val trackId: String,
     @SerialName("order_index") val orderIndex: Int,
     val title: String,
     @SerialName("source_url") val sourceUrl: String,
-    @SerialName("verbatim_body_md") val verbatimBodyMd: String,
+    @SerialName("verbatim_body_md") val verbatimBodyMd: String = "",
     @SerialName("content_sha256") val contentSha256: String,
     @SerialName("read_time_min") val readTimeMin: Int,
 )

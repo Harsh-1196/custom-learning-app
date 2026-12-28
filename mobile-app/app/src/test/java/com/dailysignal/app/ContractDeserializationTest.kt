@@ -18,7 +18,7 @@ class ContractDeserializationTest {
         val file = File("src/main/assets/seeds/daily_edition.json")
         assertTrue("Expected seed daily_edition.json at ${file.absolutePath}", file.exists())
         val edition = SignalJson.decodeFromString(DailyEdition.serializer(), file.readText())
-        assertEquals("1.1.0", edition.schemaVersion)
+        assertEquals("1.2.0", edition.schemaVersion)
         assertEquals(3, edition.articles.size)
         assertEquals(
             setOf(ArticleSlot.TECH_HISTORY, ArticleSlot.AI_ENG, ArticleSlot.STARTUP_PROD),
@@ -27,6 +27,7 @@ class ContractDeserializationTest {
         edition.articles.forEach { article ->
             assertEquals(64, article.contentSha256.length)
             assertTrue(article.leadExcerpt.isNotBlank())
+            assertTrue("Excerpt must not contain GIF banner", !article.leadExcerpt.contains(".gif", ignoreCase = true))
             assertTrue("Deep read must be <= 15 min: ${article.readTimeMin}", article.readTimeMin in 1..15)
             if (article.slot == ArticleSlot.STARTUP_PROD) {
                 assertNotNull(article.takeawayNote)
@@ -59,9 +60,13 @@ class ContractDeserializationTest {
             )
             track.lessons.forEach { lesson ->
                 assertEquals(64, lesson.contentSha256.length)
-                assertTrue(lesson.verbatimBodyMd.isNotBlank())
+                assertTrue(lesson.sourceUrl.startsWith("https://") || lesson.sourceUrl.startsWith("http://"))
             }
         }
+        val byId = syllabus.tracks.associateBy { it.id }
+        assertEquals("Autoregressive Models", byId["llm-inference"]?.lessons?.first()?.title)
+        assertTrue(byId["agentic-ai"]?.lessons?.first()?.title?.contains("Welcome to the course") == true)
+        assertTrue(byId["economics"]?.lessons?.first()?.title?.contains("capitalist revolution") == true)
     }
 
     @Test

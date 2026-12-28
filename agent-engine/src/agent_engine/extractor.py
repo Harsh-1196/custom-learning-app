@@ -23,6 +23,7 @@ _CHROME_ATTR_RE = re.compile(
 )
 _FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 _MD_LINK_RE = re.compile(r"!?\[([^\]]+)\]\((?:[^()]+|\([^()]*\))*\)")
+_MD_IMAGE_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 _WS_RE = re.compile(r"\s+")
 _PAYWALL_PHRASES = (
     "subscribe to continue reading",
@@ -168,6 +169,23 @@ def _extract_with_bs4_markdownify(html: str) -> str:
         for el in container.find_all(tag_name):
             el.decompose()
 
+    # Strip all <img> elements so spacer/title GIFs (e.g. paulgraham.com) never pollute excerpts.
+    for img in container.find_all("img"):
+        img.decompose()
+
+    # Unwrap legacy HTML layout tables (e.g. paulgraham.com <table><font>...</font></table>)
+    # while keeping genuine data tables that contain <th> header cells.
+    for table in list(container.find_all("table")):
+        if not table.parent:
+            continue
+        has_th = table.find("th") is not None
+        has_font = table.find("font") is not None
+        text_len = len(table.get_text(" ", strip=True))
+        if has_font or (not has_th and text_len > 300):
+            for inner_tag in list(table.find_all(["tbody", "thead", "tfoot", "tr", "td"])):
+                inner_tag.unwrap()
+            table.unwrap()
+
     for el in list(container.find_all(True)):
         if el.attrs is None:
             continue
@@ -232,6 +250,8 @@ def extract_verbatim_markdown(html: str, url: str) -> tuple[str, str | None, str
     # trafilatura returned nothing, stripped <pre> code blocks, or dropped >50% of text.
     if (
         not traf_text
+        or ".gif" in traf_text.lower()
+        or "turbifycdn" in traf_text.lower()
         or (has_pre_blocks and not traf_has_fences)
         or (container_word_count >= 100 and traf_words < container_word_count * 0.5)
     ):
@@ -261,6 +281,11 @@ def is_verbatim_excerpt(excerpt: str, verbatim_body_md: str, min_chars: int = 25
         return False
     norm_body = normalize_for_verbatim_match(verbatim_body_md)
     return norm_excerpt in norm_body
+
+
+def _extract_prose_line_clean(text: str) -> str:
+    without_imgs = _MD_IMAGE_RE.sub("", text)
+    return _WS_RE.sub(" ", without_imgs).strip()
 
 
 def extract_default_lead_excerpt(verbatim_body_md: str, max_chars: int = 240) -> str:
@@ -296,9 +321,11 @@ def extract_default_lead_excerpt(verbatim_body_md: str, max_chars: int = 240) ->
             continue
         if stripped.startswith(("#", "|", "![")):
             continue
-        # Flatten soft line breaks inside a single prose paragraph.
-        paragraph = _WS_RE.sub(" ", stripped).strip()
-        if len(paragraph) < 40:
+        if ".gif" in stripped.lower() or "turbifycdn" in stripped.lower():
+            continue
+        paragraph = _extract_prose_line_clean(stripped)
+        alpha_count = sum(1 for ch in paragraph if ch.isalpha())
+        if len(paragraph) < 40 or alpha_count < 30:
             continue
         sentences = _SENTENCE_SPLIT_RE.split(paragraph)
         chosen = sentences[0]
@@ -307,8 +334,15 @@ def extract_default_lead_excerpt(verbatim_body_md: str, max_chars: int = 240) ->
         if len(chosen) > max_chars:
             chosen = chosen[: max_chars - 3].rsplit(" ", 1)[0].rstrip(",;:") + "..."
         return chosen
-    # Last-resort deterministic slice if article starts immediately with a heading/list
-    collapsed = _WS_RE.sub(" ", verbatim_body_md).strip()
+    # Last-resort deterministic slice ignoring images/tables/GIF URLs
+    fallback_lines = [
+        _extract_prose_line_clean(ln)
+        for ln in verbatim_body_md.splitlines()
+        if not ln.strip().startswith(("#", "|", "!["))
+        and ".gif" not in ln.lower()
+        and "turbifycdn" not in ln.lower()
+    ]
+    collapsed = _WS_RE.sub(" ", " ".join(x for x in fallback_lines if x)).strip()
     return collapsed[:max_chars]
 
 

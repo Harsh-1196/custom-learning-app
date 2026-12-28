@@ -61,6 +61,7 @@ fun DailySignalApp(viewModel: MainViewModel) {
     val showSettings by viewModel.showSettings.collectAsStateWithLifecycle()
     val syllabusTrackId by viewModel.syllabusTrackId.collectAsStateWithLifecycle()
     val syncStatusMessage by viewModel.syncStatusMessage.collectAsStateWithLifecycle()
+    val isRefreshingToday by viewModel.isRefreshingToday.collectAsStateWithLifecycle()
 
     val today by viewModel.todayDate.collectAsStateWithLifecycle()
     val savedIds = remember(savedItems) { savedItems.map { it.id }.toSet() }
@@ -186,6 +187,8 @@ fun DailySignalApp(viewModel: MainViewModel) {
                         todayGoals = todayGoals,
                         yesterdayUnfinishedGoals = yesterdayGoals,
                         currentBookOverride = preferences.currentBookTitle,
+                        isRefreshing = isRefreshingToday,
+                        onRefreshToday = { viewModel.refreshTodayWithNewArticles() },
                         onOpenUrl = { url, id ->
                             if (id != null) viewModel.markArticleOpened(id)
                             openInCustomTab(context, url, colors.surface.toArgb())
@@ -207,12 +210,18 @@ fun DailySignalApp(viewModel: MainViewModel) {
                         tracks = tracks,
                         today = today,
                         savedIds = savedIds,
-                        onOpenLesson = { track, lesson -> viewModel.openLessonInReader(track, lesson) },
+                        openedIds = openedIds,
+                        onOpenLessonUrl = { _, lesson ->
+                            viewModel.markArticleOpened(lesson.id)
+                            openInCustomTab(context, lesson.sourceUrl, colors.surface.toArgb())
+                        },
+                        onShareLesson = { lesson -> shareLink(context, lesson.title, lesson.sourceUrl) },
                         onToggleSaveLesson = { track, lesson ->
                             viewModel.toggleSaveLesson(track, lesson)
                         },
                         onToggleComplete = { trackId -> viewModel.toggleTrackLessonComplete(trackId) },
                         onTogglePause = { trackId -> viewModel.toggleTrackPaused(trackId) },
+                        onPrevLesson = { trackId -> viewModel.previousTrackLesson(trackId) },
                         onNextLesson = { trackId -> viewModel.advanceTrackLesson(trackId) },
                         onViewSyllabus = { trackId -> viewModel.openSyllabus(trackId) },
                     )
@@ -252,7 +261,10 @@ fun DailySignalApp(viewModel: MainViewModel) {
         if (activeSyllabusTrack != null) {
             SyllabusSheet(
                 track = activeSyllabusTrack,
-                onOpenLesson = { lesson -> viewModel.openLessonInReader(activeSyllabusTrack, lesson) },
+                onOpenLesson = { lesson ->
+                    viewModel.markArticleOpened(lesson.id)
+                    openInCustomTab(context, lesson.sourceUrl, colors.surface.toArgb())
+                },
                 onDismiss = { viewModel.closeSyllabus() },
             )
         }
