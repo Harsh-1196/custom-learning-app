@@ -664,7 +664,7 @@ def _cmd_publish_site(args: argparse.Namespace) -> int:
         primary_edition=primary_edition,
         date_key=date_key,
         offline_fixtures=bool(args.offline_fixtures),
-        pool_size=3,
+        pool_size=5,
     )
     (site_dir / "editions_pool.json").write_text(pool.model_dump_json(indent=2), encoding="utf-8")
     print(f"Editions Pool: {len(pool.editions)} editions -> {site_dir / 'editions_pool.json'}")

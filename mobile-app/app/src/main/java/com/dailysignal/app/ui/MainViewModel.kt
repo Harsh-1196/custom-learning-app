@@ -37,6 +37,11 @@ enum class AppTab(val label: String) {
     SAVED("Saved"),
 }
 
+enum class TodayViewMode(val label: String) {
+    FEED("Feed"),
+    REELS("Reels"),
+}
+
 class MainViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
@@ -56,6 +61,9 @@ class MainViewModel(
 
     private val _selectedTab = MutableStateFlow(AppTab.TODAY)
     val selectedTab: StateFlow<AppTab> = _selectedTab.asStateFlow()
+
+    private val _todayViewMode = MutableStateFlow(TodayViewMode.FEED)
+    val todayViewMode: StateFlow<TodayViewMode> = _todayViewMode.asStateFlow()
 
     private val _todayDate = MutableStateFlow(LocalDate.now().toString())
     val todayDate: StateFlow<String> = _todayDate.asStateFlow()
@@ -96,6 +104,10 @@ class MainViewModel(
 
     fun selectTab(tab: AppTab) {
         _selectedTab.value = tab
+    }
+
+    fun setTodayViewMode(mode: TodayViewMode) {
+        _todayViewMode.value = mode
     }
 
     fun selectSavedFilter(filter: SavedFilter) {
@@ -339,18 +351,18 @@ class MainViewModel(
         viewModelScope.launch {
             _isRefreshingToday.value = true
             try {
-                // Immediately rotate to a fresh set of articles from the local pool so
-                // every tap feels instant and genuinely updates all Today content.
+                // 1) Immediately rotate to the NEXT complete edition (Deep + Quick + Tools +
+                //    History + Maker Spark + Book Hook) so every single card refreshes.
                 val rotatedLocally = repository.rotateToNextEditionFromPool()
-                val outcome = syncController.syncNow(
+                // 2) Only update the remote pool if GitHub Pages published a newer dateKey —
+                //    NEVER overwrite the active rotated edition!
+                val outcome = syncController.syncPoolIfNewer(
                     baseUrl = preferences.value.feedBaseUrl,
                     timeoutMs = EditionSyncController.LIVE_FALLBACK_TIMEOUT_MS,
                 )
-                // If remote pulled a brand-new pool while offline rotation already ran,
-                // keep the fresh rotated edition visible on next tap.
                 _syncStatusMessage.value = when {
                     rotatedLocally && outcome == SyncOutcome.SYNCED -> "Refreshed with new reads"
-                    rotatedLocally -> "Showing fresh local reads"
+                    rotatedLocally -> "Showing next edition"
                     outcome == SyncOutcome.SYNCED -> "Up to date"
                     else -> "Offline — showing cached reads"
                 }

@@ -45,6 +45,7 @@ data class ArticleItem(
     @SerialName("read_time_min") val readTimeMin: Int,
     @SerialName("verbatim_body_md") val verbatimBodyMd: String = "",
     @SerialName("content_sha256") val contentSha256: String,
+    @SerialName("image_url") val imageUrl: String? = null,
     @SerialName("curation_score") val curationScore: Double? = null,
     @SerialName("is_saved") val isSaved: Boolean = false,
     val feedback: FeedbackState = FeedbackState.NONE,
@@ -60,6 +61,7 @@ data class QuickReadItem(
     @SerialName("lead_excerpt") val leadExcerpt: String,
     @SerialName("read_time_min") val readTimeMin: Int,
     @SerialName("content_sha256") val contentSha256: String,
+    @SerialName("image_url") val imageUrl: String? = null,
     @SerialName("is_saved") val isSaved: Boolean = false,
 )
 
@@ -79,6 +81,7 @@ data class HistoryHighlight(
     val title: String,
     val narrative: String,
     @SerialName("source_url") val sourceUrl: String? = null,
+    @SerialName("image_url") val imageUrl: String? = null,
 )
 
 @Serializable
@@ -99,7 +102,7 @@ data class BookHook(
 
 @Serializable
 data class DailyEdition(
-    @SerialName("schema_version") val schemaVersion: String = "1.2.0",
+    @SerialName("schema_version") val schemaVersion: String = "1.3.0",
     @SerialName("date_key") val dateKey: String,
     val status: EditionStatus,
     @SerialName("is_revealed") val isRevealed: Boolean = false,
@@ -116,7 +119,7 @@ data class DailyEdition(
 
 @Serializable
 data class EditionsPool(
-    @SerialName("schema_version") val schemaVersion: String = "1.2.0",
+    @SerialName("schema_version") val schemaVersion: String = "1.3.0",
     @SerialName("date_key") val dateKey: String,
     @SerialName("generated_at") val generatedAt: String,
     val editions: List<DailyEdition>,

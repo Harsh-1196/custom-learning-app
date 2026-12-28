@@ -59,10 +59,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.dailysignal.app.data.model.AiPickItem
 import com.dailysignal.app.data.model.ArticleItem
 import com.dailysignal.app.data.model.ArticleSlot
@@ -70,6 +72,7 @@ import com.dailysignal.app.data.model.DailyEdition
 import com.dailysignal.app.data.model.DailyGoal
 import com.dailysignal.app.data.model.FeedbackState
 import com.dailysignal.app.data.model.QuickReadItem
+import com.dailysignal.app.ui.TodayViewMode
 import com.dailysignal.app.ui.theme.DailySignalTheme
 import java.time.LocalDate
 import java.time.LocalTime
@@ -84,6 +87,8 @@ fun TodayScreen(
     todayGoals: List<DailyGoal>,
     yesterdayUnfinishedGoals: List<DailyGoal>,
     currentBookOverride: String,
+    viewMode: TodayViewMode,
+    onSelectViewMode: (TodayViewMode) -> Unit,
     isRefreshing: Boolean,
     onRefreshToday: () -> Unit,
     onOpenUrl: (String, String?) -> Unit,
@@ -132,84 +137,131 @@ fun TodayScreen(
         }.getOrDefault(edition.dateKey)
     }
 
+    // Shared sleek header bar with Feed | Reels toggle + Refresh button
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.canvas),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(colors.surfaceSubtle)
+                    .padding(3.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                TodayViewMode.entries.forEach { mode ->
+                    val selected = viewMode == mode
+                    Surface(
+                        onClick = { onSelectViewMode(mode) },
+                        shape = RoundedCornerShape(999.dp),
+                        color = if (selected) colors.surface else Color.Transparent,
+                    ) {
+                        Text(
+                            text = mode.label,
+                            color = if (selected) colors.inkPrimary else colors.inkSecondary,
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                        )
+                    }
+                }
+            }
+
+            val haptics = LocalHapticFeedback.current
+            Surface(
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onRefreshToday()
+                },
+                enabled = !isRefreshing,
+                shape = RoundedCornerShape(999.dp),
+                color = colors.surface,
+                modifier = Modifier.border(1.dp, colors.border, RoundedCornerShape(999.dp)),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                ) {
+                    if (isRefreshing) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(14.dp),
+                            strokeWidth = 2.dp,
+                            color = colors.accent,
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Outlined.Refresh,
+                            contentDescription = "Refresh Today",
+                            tint = colors.accent,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                    Text(
+                        text = if (isRefreshing) "Refreshing" else "Refresh",
+                        color = colors.inkPrimary,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+            }
+        }
+
+        if (viewMode == TodayViewMode.REELS) {
+            TodayReelsView(
+                edition = edition,
+                savedIds = savedIds,
+                openedIds = openedIds,
+                currentBookOverride = currentBookOverride,
+                onOpenUrl = onOpenUrl,
+                onShareLink = onShareLink,
+                onToggleSaveArticle = onToggleSaveArticle,
+                onToggleSaveQuickRead = onToggleSaveQuickRead,
+                onArticleFeedback = onArticleFeedback,
+                onRefreshNewDeck = onRefreshToday,
+                onNavigateToLearn = onNavigateToLearn,
+            )
+            return@Column
+        }
+
     // Direct-to-Feed: zero pre-reveal Hero gate! Opens straight into today's finite drop.
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(colors.canvas),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item(key = "today_greeting") {
-            val haptics = LocalHapticFeedback.current
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = formattedDate.uppercase(Locale.getDefault()),
-                        color = colors.inkSecondary,
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = greeting,
-                        color = colors.inkPrimary,
-                        style = MaterialTheme.typography.headlineSmall,
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    val quickLabel = if (edition.quickReads.isNotEmpty()) {
-                        "${edition.quickReads.size} quick (<7m) • ${edition.articles.size} deep (≤15m)"
-                    } else {
-                        "${edition.articles.size} deep reads (≤15m)"
-                    }
-                    Text(
-                        text = quickLabel,
-                        color = colors.accent,
-                        style = MaterialTheme.typography.labelMedium,
-                    )
+            Column(modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
+                Text(
+                    text = formattedDate.uppercase(Locale.getDefault()),
+                    color = colors.inkSecondary,
+                    style = MaterialTheme.typography.labelSmall,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = greeting,
+                    color = colors.inkPrimary,
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                val quickLabel = if (edition.quickReads.isNotEmpty()) {
+                    "${edition.quickReads.size} quick (<7m) • ${edition.articles.size} deep (≤15m)"
+                } else {
+                    "${edition.articles.size} deep reads (≤15m)"
                 }
-
-                Surface(
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onRefreshToday()
-                    },
-                    enabled = !isRefreshing,
-                    shape = RoundedCornerShape(999.dp),
-                    color = colors.surface,
-                    modifier = Modifier.border(1.dp, colors.border, RoundedCornerShape(999.dp)),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    ) {
-                        if (isRefreshing) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(14.dp),
-                                strokeWidth = 2.dp,
-                                color = colors.accent,
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Outlined.Refresh,
-                                contentDescription = "Refresh Today",
-                                tint = colors.accent,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        }
-                        Text(
-                            text = if (isRefreshing) "Refreshing" else "Refresh",
-                            color = colors.inkPrimary,
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
-                }
+                Text(
+                    text = quickLabel,
+                    color = colors.accent,
+                    style = MaterialTheme.typography.labelMedium,
+                )
             }
         }
 
@@ -401,6 +453,7 @@ fun TodayScreen(
             }
             Spacer(modifier = Modifier.height(12.dp))
         }
+    }
     }
 }
 
@@ -643,6 +696,19 @@ private fun QuickReadCard(
             }
         }
         Spacer(modifier = Modifier.height(10.dp))
+        if (!item.imageUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = item.imageUrl,
+                contentDescription = item.title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(140.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colors.surfaceSubtle),
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+        }
         Text(
             text = item.title,
             color = colors.inkPrimary,
@@ -771,6 +837,19 @@ private fun ArticleCard(
             }
         }
         Spacer(modifier = Modifier.height(10.dp))
+        if (!article.imageUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = article.imageUrl,
+                contentDescription = article.title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(160.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colors.surfaceSubtle),
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+        }
         Text(
             text = article.title,
             color = colors.inkPrimary,

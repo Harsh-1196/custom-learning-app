@@ -396,6 +396,7 @@ def validate_and_hydrate_draft(
                 read_time_min=extracted.read_time_min,
                 verbatim_body_md=extracted.verbatim_body_md,
                 content_sha256=extracted.content_sha256,
+                image_url=extracted.image_url,
             )
         )
 
@@ -464,6 +465,7 @@ def select_quick_reads(
                 ),
                 read_time_min=extracted.read_time_min,
                 content_sha256=extracted.content_sha256,
+                image_url=extracted.image_url,
             )
         )
         if len(quick) >= max_items:
@@ -553,6 +555,7 @@ def assemble_fallback_edition(
                 read_time_min=extracted.read_time_min,
                 verbatim_body_md=extracted.verbatim_body_md,
                 content_sha256=extracted.content_sha256,
+                image_url=extracted.image_url,
             )
             break
 
@@ -574,7 +577,9 @@ def assemble_fallback_edition(
         articles.append(chosen)
 
     day_index = datetime.strptime(date_key, "%Y-%m-%d").toordinal()
-    ai_picks = [AiPickItem.model_validate(item) for item in catalog["fallback_ai_picks"][:3]]
+    all_picks = [AiPickItem.model_validate(item) for item in catalog["fallback_ai_picks"]]
+    pick_start = day_index % max(1, len(all_picks))
+    ai_picks = [all_picks[(pick_start + i) % len(all_picks)] for i in range(min(3, len(all_picks)))]
     history_raw = catalog["history_highlights"]
     history_highlight = HistoryHighlight.model_validate(history_raw[day_index % len(history_raw)])
     maker_spark: MakerSpark | None = None

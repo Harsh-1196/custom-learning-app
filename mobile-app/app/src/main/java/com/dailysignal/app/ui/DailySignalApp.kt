@@ -56,6 +56,7 @@ fun DailySignalApp(viewModel: MainViewModel) {
     val todayGoals by viewModel.todayGoals.collectAsStateWithLifecycle()
     val yesterdayGoals by viewModel.yesterdayUnfinishedGoals.collectAsStateWithLifecycle()
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
+    val todayViewMode by viewModel.todayViewMode.collectAsStateWithLifecycle()
     val savedFilter by viewModel.savedFilter.collectAsStateWithLifecycle()
     val activeReader by viewModel.activeReader.collectAsStateWithLifecycle()
     val showSettings by viewModel.showSettings.collectAsStateWithLifecycle()
@@ -187,6 +188,8 @@ fun DailySignalApp(viewModel: MainViewModel) {
                         todayGoals = todayGoals,
                         yesterdayUnfinishedGoals = yesterdayGoals,
                         currentBookOverride = preferences.currentBookTitle,
+                        viewMode = todayViewMode,
+                        onSelectViewMode = { viewModel.setTodayViewMode(it) },
                         isRefreshing = isRefreshingToday,
                         onRefreshToday = { viewModel.refreshTodayWithNewArticles() },
                         onOpenUrl = { url, id ->

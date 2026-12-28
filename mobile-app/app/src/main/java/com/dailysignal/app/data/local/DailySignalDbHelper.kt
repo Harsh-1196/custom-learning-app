@@ -65,10 +65,16 @@ class DailySignalDbHelper(context: Context) :
             createV2Tables(db)
         }
         if (oldVersion < 3) {
-            // Refresh stale v1/v2 edition & track caches so users immediately get the
-            // GIF-free Paul Graham excerpts and exact Lesson #1 ordered upstream curricula.
             db.delete(TABLE_EDITIONS, null, null)
             db.delete(TABLE_TRACKS, null, null)
+        }
+        if (oldVersion < 4) {
+            db.delete(TABLE_EDITIONS, null, null)
+            db.delete(
+                TABLE_META,
+                "meta_key IN (?, ?)",
+                arrayOf(META_EDITIONS_POOL_JSON, META_POOL_INDEX),
+            )
         }
     }
 
@@ -96,7 +102,7 @@ class DailySignalDbHelper(context: Context) :
 
     companion object {
         const val DB_NAME = "daily_signal.db"
-        const val DB_VERSION = 3
+        const val DB_VERSION = 4
 
         const val TABLE_EDITIONS = "editions"
         const val TABLE_TRACKS = "learning_tracks"

@@ -1,26 +1,27 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "date_key": "2026-12-28",
-  "generated_at": "2026-12-28T08:48:04.991745Z",
+  "generated_at": "2026-12-28T09:02:56.335897Z",
   "editions": [
     {
-      "schema_version": "1.2.0",
+      "schema_version": "1.3.0",
       "date_key": "2026-12-28",
       "status": "FALLBACK",
       "is_revealed": false,
       "articles": [
         {
-          "id": "2026-12-28-tech_history-970c0138",
+          "id": "2026-12-28-tech_history-8c3795c3",
           "slot": "TECH_HISTORY",
-          "title": "Power-Hungry Data Centers Welcome Analog Chips in 2027",
-          "author": "Rahul Rao",
-          "source_name": "IEEE Spectrum",
-          "canonical_url": "https://spectrum.ieee.org/analog-ai-chips",
-          "lead_excerpt": "Engineers repurpose the low-power tech for large language models",
+          "title": "Folklore.org: Saving Lives",
+          "author": "Andy Hertzfeld",
+          "source_name": "Folklore.org",
+          "canonical_url": "https://www.folklore.org/Saving_Lives.html",
+          "lead_excerpt": "We always thought of the Macintosh as a fast computer, since its 68000 microprocessor was effectively 10 times faster than an Apple II, but our Achilles heel was the floppy disk.",
           "takeaway_note": null,
-          "read_time_min": 7,
+          "read_time_min": 3,
           "verbatim_body_md": "",
-          "content_sha256": "39992ffea141c6fbe1b58ebd12b2ac8b734e0b5602eb82caf692b04495a80077",
+          "content_sha256": "3e3c5f333a562bd3ba133c46574764c36a4d97d587d05e38a3204f8b4f10b957",
+          "image_url": null,
           "curation_score": null,
           "is_saved": false,
           "feedback": "NONE"
@@ -37,6 +38,7 @@
           "read_time_min": 5,
           "verbatim_body_md": "",
           "content_sha256": "e2868a46ccd9e1cca4b2e26c3b43e8c15d43e149399c1dace899d34e18bf2900",
+          "image_url": null,
           "curation_score": null,
           "is_saved": false,
           "feedback": "NONE"
@@ -53,6 +55,7 @@
           "read_time_min": 2,
           "verbatim_body_md": "",
           "content_sha256": "1b75a23304a11679b14916b3027e66c387d14fcc94a5caf9623fa70c59b42b10",
+          "image_url": null,
           "curation_score": null,
           "is_saved": false,
           "feedback": "NONE"
@@ -60,99 +63,104 @@
       ],
       "quick_reads": [
         {
-          "id": "2026-12-28-quick-2f1792d1",
-          "title": "Humanoid Robots Take a Step Back From Legs",
-          "author": "Evan Ackerman",
-          "source_name": "IEEE Spectrum",
-          "canonical_url": "https://spectrum.ieee.org/wheeled-humanoid-robot",
-          "lead_excerpt": "2027 will see more wheeled humanoids in a bid to improve safety",
+          "id": "2026-12-28-quick-2a6beb02",
+          "title": "Microwave oven",
+          "author": "Wikipedia",
+          "source_name": "Tech History",
+          "canonical_url": "https://en.wikipedia.org/wiki/Microwave_oven",
+          "lead_excerpt": "A microwave oven, or simply microwave, is an electric oven that heats and cooks food by exposing it to electromagnetic radiation in the microwave frequency range.",
           "read_time_min": 6,
-          "content_sha256": "e08b4736be8f9a2e2cfb81bfafe384ea181c246c5c83b4d36ce1b2b028cdea49",
+          "content_sha256": "0010b1f19c442fbf88039c4f954b71431475ae8214067ed41d0fa77de4dffc20",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Panasonic_NN-SD69LS_20220410.jpg/330px-Panasonic_NN-SD69LS_20220410.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
           "is_saved": false
         },
         {
-          "id": "2026-12-28-quick-8b034b7a",
-          "title": "Guarding the Planet from Solar Storms",
-          "author": "Tereza Pultarova",
-          "source_name": "IEEE Spectrum",
-          "canonical_url": "https://spectrum.ieee.org/guarding-from-solar-storms",
-          "lead_excerpt": "In 2027, a cubesat will test a new way to alert power grids",
-          "read_time_min": 5,
-          "content_sha256": "01b8a14b8104c5a2498502b9f2412f3226bee687a7c853dfc370e15371918de1",
+          "id": "2026-12-28-quick-6e313c31",
+          "title": "Xerox Alto",
+          "author": "Wikipedia",
+          "source_name": "Tech History",
+          "canonical_url": "https://en.wikipedia.org/wiki/Xerox_Alto",
+          "lead_excerpt": "The Xerox Alto is a computer system developed at Xerox PARC in the 1970s.",
+          "read_time_min": 6,
+          "content_sha256": "7d01be311ae49951018c8de58ddd076e26a578ba5030e0546bb78867ed296f8d",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Xero_Alto_Computer.jpg/330px-Xero_Alto_Computer.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
           "is_saved": false
         },
         {
-          "id": "2026-12-28-quick-98ef346b",
-          "title": "Learning a few things about running SQLite",
-          "author": "Julia Evans",
-          "source_name": "Julia Evans",
-          "canonical_url": "https://jvns.ca/blog/2026/07/17/learning-about-running-sqlite",
-          "lead_excerpt": "Hello! I’ve been working on a Django site recently, and I decided to use SQLite as the database.",
-          "read_time_min": 5,
-          "content_sha256": "950e56af2d51cf0f8a8f17acfb2c8363eb50c8a3677f81ccd79fbf606ca8c795",
+          "id": "2026-12-28-quick-0a51dbe3",
+          "title": "MS-DOS",
+          "author": "Wikipedia",
+          "source_name": "Tech History",
+          "canonical_url": "https://en.wikipedia.org/wiki/MS-DOS",
+          "lead_excerpt": "MS-DOS is an operating system for x86-based personal computers mostly developed by Microsoft.",
+          "read_time_min": 6,
+          "content_sha256": "5fc22804f09d3fa9c1cc93b2c9e537e7c0f68be9c03f6c5a3fc3b730ce9e4474",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/StartingMsdos.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
           "is_saved": false
         }
       ],
       "ai_picks": [
+        {
+          "id": "pick-ollama",
+          "title": "Ollama",
+          "source_name": "GitHub",
+          "canonical_url": "https://github.com/ollama/ollama",
+          "what_it_is": "Simple local runner and API server for open-weight language models.",
+          "why_it_matters": "Great for rapid offline prototyping before moving to cloud GPUs."
+        },
+        {
+          "id": "pick-litgpt",
+          "title": "LitGPT",
+          "source_name": "GitHub",
+          "canonical_url": "https://github.com/Lightning-AI/litgpt",
+          "what_it_is": "Clean single-file implementations of 20+ open LLMs for pretraining and fine-tuning.",
+          "why_it_matters": "Easy to read line by line when learning transformer internals."
+        },
         {
           "id": "pick-vllm",
           "title": "vLLM (PagedAttention)",
           "source_name": "GitHub",
           "canonical_url": "https://github.com/vllm-project/vllm",
           "what_it_is": "High-throughput, memory-efficient inference and serving engine for LLMs.",
-          "why_it_matters": "Understanding PagedAttention and continuous batching is foundational for shipping low-latency AI backends."
-        },
-        {
-          "id": "pick-smolagents",
-          "title": "Hugging Face smolagents",
-          "source_name": "GitHub",
-          "canonical_url": "https://github.com/huggingface/smolagents",
-          "what_it_is": "Lightweight library for building tool-calling and code-executing agents with minimal abstraction.",
-          "why_it_matters": "Makes agent loops transparent and easy to inspect without hiding prompt state behind heavy frameworks."
-        },
-        {
-          "id": "pick-llamacpp",
-          "title": "llama.cpp",
-          "source_name": "GitHub",
-          "canonical_url": "https://github.com/ggml-org/llama.cpp",
-          "what_it_is": "C/C++ LLM inference runtime supporting quantization across CPUs, GPUs, and edge hardware.",
-          "why_it_matters": "Lets builders benchmark quantized models locally with zero API cost and clear memory tradeoffs."
+          "why_it_matters": "Foundational reference for PagedAttention and continuous batching."
         }
       ],
       "history_highlight": {
-        "year": 1969,
-        "title": "First ARPANET Host-to-Host Message",
-        "narrative": "Researchers at UCLA attempted to send the word LOGIN to Stanford Research Institute over ARPANET; the system crashed after LO, inadvertently creating the first packet-switched network message.",
-        "source_url": "https://en.wikipedia.org/wiki/ARPANET"
+        "year": 1984,
+        "title": "Apple Ships the Original Macintosh 128K",
+        "narrative": "Armed with tight memory constraints, Steve Jobs and a tiny team pushed software polish and boot speed to ship a friendly graphical computer for everyday people.",
+        "source_url": "https://www.folklore.org/Saving_Lives.html",
+        "image_url": null
       },
       "maker_spark": null,
       "book_hook": {
-        "book_title": "Designing Data-Intensive Applications",
-        "author": "Martin Kleppmann",
-        "hook": "Reliability is not about preventing every fault; it is about designing systems that continue to work correctly even when individual components fail."
+        "book_title": "Hackers & Painters",
+        "author": "Paul Graham",
+        "hook": "Software design is closer to sketching and painting than building a bridge: make a small working prototype first, then refine."
       },
-      "dsa_anchor": "Binary Search on Answer — identify monotonic predicates to turn optimization into O(n log M) search.",
-      "exercise_cue": "2 minutes of shoulder mobility + 15 bodyweight squats.",
-      "generated_at": "2026-12-28T08:47:48.977843Z"
+      "dsa_anchor": "Topological Sort — compare Kahn's BFS indegree queue with DFS post-order cycle detection.",
+      "exercise_cue": "Step outside for 10 minutes without headphones or phone.",
+      "generated_at": "2026-12-28T09:02:34.805542Z"
     },
     {
-      "schema_version": "1.2.0",
+      "schema_version": "1.3.0",
       "date_key": "2026-12-27",
       "status": "FALLBACK",
       "is_revealed": false,
       "articles": [
         {
-          "id": "2026-12-27-tech_history-e3376dc5",
+          "id": "2026-12-27-tech_history-242eba34",
           "slot": "TECH_HISTORY",
-          "title": "IEEE Commemorates 150 Years of the Telephone",
-          "author": "Joanna Goodrich",
-          "source_name": "IEEE Spectrum",
-          "canonical_url": "https://spectrum.ieee.org/ieee-150-years-telephone",
-          "lead_excerpt": "You might not think twice about calling your distant friends and family to share news.",
+          "title": "Apollo Guidance Computer",
+          "author": "Wikipedia",
+          "source_name": "Tech History",
+          "canonical_url": "https://en.wikipedia.org/wiki/Apollo_Guidance_Computer",
+          "lead_excerpt": "The Apollo Guidance Computer (AGC) is a digital computer produced for the Apollo program that was installed on board each Apollo command module (CM) and Apollo Lunar Module (LM).",
           "takeaway_note": null,
-          "read_time_min": 7,
+          "read_time_min": 6,
           "verbatim_body_md": "",
-          "content_sha256": "4f643f06dd5fb11cb2922b87538edd471f108e28c68a232763bf7afa17709a55",
+          "content_sha256": "6b2744fc7ad3fd5d00abed600c689e86a382647a2811310a7664ec633bbb07a2",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Agc_view.jpg/330px-Agc_view.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
           "curation_score": null,
           "is_saved": false,
           "feedback": "NONE"
@@ -169,6 +177,7 @@
           "read_time_min": 7,
           "verbatim_body_md": "",
           "content_sha256": "0ac74572108f62a3e068182721ee74b7019366241885d35eb279ecb1455f780f",
+          "image_url": null,
           "curation_score": null,
           "is_saved": false,
           "feedback": "NONE"
@@ -185,6 +194,7 @@
           "read_time_min": 2,
           "verbatim_body_md": "",
           "content_sha256": "7c367787aba5df7c36ae28bbdd0bc9700c205bcc72c81734299f93d9dad9bc11",
+          "image_url": null,
           "curation_score": null,
           "is_saved": false,
           "feedback": "NONE"
@@ -192,121 +202,127 @@
       ],
       "quick_reads": [
         {
-          "id": "2026-12-27-quick-002dfeab",
-          "title": "IEEE Virtual Career Fair Connected 11,000 Engineers With Jobs",
-          "author": "Abir Chermiti",
-          "source_name": "IEEE Spectrum",
-          "canonical_url": "https://spectrum.ieee.org/career",
-          "lead_excerpt": "For engineering graduates and experienced professionals alike, finding the right career opportunity often depends on access to employers, professional networks, and information...",
-          "read_time_min": 5,
-          "content_sha256": "e81d55b382fb68ff151edcbd39f3a01b8000a8dbc3e588686b5e7a97df53daa9",
+          "id": "2026-12-27-quick-dcb872f4",
+          "title": "Folklore.org: -2000 Lines Of Code",
+          "author": "Andy Hertzfeld",
+          "source_name": "Folklore.org",
+          "canonical_url": "https://www.folklore.org/Negative_2000_Lines_Of_Code.html",
+          "lead_excerpt": "In early 1982, the Lisa software team was trying to buckle down for the big push to ship the software within the next six months.",
+          "read_time_min": 1,
+          "content_sha256": "d08b08a11d4f16a6d48116949157fc6629779d80f5be9dc5821ebe3e17c6b129",
+          "image_url": null,
           "is_saved": false
         },
         {
-          "id": "2026-12-27-quick-7f6d1f5d",
-          "title": "China’s Memory-Chip Makers Will Take on the World in 2027",
-          "author": "Matthew S. Smith",
-          "source_name": "IEEE Spectrum",
-          "canonical_url": "https://spectrum.ieee.org/chinese-memory-industry",
-          "lead_excerpt": "But their advances won’t solve the memory-chip shortage caused by the AI boom",
+          "id": "2026-12-27-quick-4451d3fd",
+          "title": "VisiCalc",
+          "author": "Wikipedia",
+          "source_name": "Tech History",
+          "canonical_url": "https://en.wikipedia.org/wiki/VisiCalc",
+          "lead_excerpt": "VisiCalc is the first spreadsheet computer program for personal computers, originally released for the Apple II by VisiCorp on October 17, 1979.",
           "read_time_min": 6,
-          "content_sha256": "aa9b0c073a556608004b4be461da9f010cf7e4c3d0301fbda5ba1e435bb56c17",
+          "content_sha256": "b4e5b633af921bb392029dd0ba3a6ccbde08a22619b86de620bbcf2a403793a2",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Visicalc.png/330px-Visicalc.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
           "is_saved": false
         },
         {
-          "id": "2026-12-27-quick-d0f49b9a",
-          "title": "California Compels Big Tech to Label Media to Reveal Deepfakes",
-          "author": "Lucas Laursen",
-          "source_name": "IEEE Spectrum",
-          "canonical_url": "https://spectrum.ieee.org/california-deepfake-law",
-          "lead_excerpt": "AI labeling’s rocky start set the stage for stronger watermarking in 2027",
-          "read_time_min": 4,
-          "content_sha256": "0a7d4820b3f5ffe4710ebd15d80514da999c441a2acf08d06f04f4796c720739",
+          "id": "2026-12-27-quick-b123c091",
+          "title": "Transistor",
+          "author": "Wikipedia",
+          "source_name": "Tech History",
+          "canonical_url": "https://en.wikipedia.org/wiki/Transistor",
+          "lead_excerpt": "A transistor is a semiconductor device used to amplify or switch electrical signals and power. It is one of the fundamental building blocks of modern electronics.",
+          "read_time_min": 6,
+          "content_sha256": "466457733218e27bf9b926b32e93afcf6ab762936934a94693f19a674c09949b",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Transbauformen.jpg/330px-Transbauformen.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
           "is_saved": false
         }
       ],
       "ai_picks": [
         {
-          "id": "pick-vllm",
-          "title": "vLLM (PagedAttention)",
+          "id": "pick-sglang",
+          "title": "SGLang",
           "source_name": "GitHub",
-          "canonical_url": "https://github.com/vllm-project/vllm",
-          "what_it_is": "High-throughput, memory-efficient inference and serving engine for LLMs.",
-          "why_it_matters": "Understanding PagedAttention and continuous batching is foundational for shipping low-latency AI backends."
+          "canonical_url": "https://github.com/sgl-project/sglang",
+          "what_it_is": "Fast serving framework for LLMs and VLMs with RadixAttention prefix caching.",
+          "why_it_matters": "Cuts latency drastically for multi-turn and agentic prompting."
         },
         {
-          "id": "pick-smolagents",
-          "title": "Hugging Face smolagents",
+          "id": "pick-ollama",
+          "title": "Ollama",
           "source_name": "GitHub",
-          "canonical_url": "https://github.com/huggingface/smolagents",
-          "what_it_is": "Lightweight library for building tool-calling and code-executing agents with minimal abstraction.",
-          "why_it_matters": "Makes agent loops transparent and easy to inspect without hiding prompt state behind heavy frameworks."
+          "canonical_url": "https://github.com/ollama/ollama",
+          "what_it_is": "Simple local runner and API server for open-weight language models.",
+          "why_it_matters": "Great for rapid offline prototyping before moving to cloud GPUs."
         },
         {
-          "id": "pick-llamacpp",
-          "title": "llama.cpp",
+          "id": "pick-litgpt",
+          "title": "LitGPT",
           "source_name": "GitHub",
-          "canonical_url": "https://github.com/ggml-org/llama.cpp",
-          "what_it_is": "C/C++ LLM inference runtime supporting quantization across CPUs, GPUs, and edge hardware.",
-          "why_it_matters": "Lets builders benchmark quantized models locally with zero API cost and clear memory tradeoffs."
+          "canonical_url": "https://github.com/Lightning-AI/litgpt",
+          "what_it_is": "Clean single-file implementations of 20+ open LLMs for pretraining and fine-tuning.",
+          "why_it_matters": "Easy to read line by line when learning transformer internals."
         }
       ],
       "history_highlight": {
-        "year": 1971,
-        "title": "First Edition of Unix Published",
-        "narrative": "Ken Thompson and Dennis Ritchie released the first edition of the Unix Programmer's Manual at Bell Labs, popularizing composable small tools and plain-text pipelines.",
-        "source_url": "https://en.wikipedia.org/wiki/Unix"
+        "year": 1979,
+        "title": "VisiCalc Turns PCs Into Business Tools",
+        "narrative": "Dan Bricklin and Bob Frankston launched VisiCalc on the Apple II, creating the first killer spreadsheet app and fueling the personal computer boom.",
+        "source_url": "https://en.wikipedia.org/wiki/VisiCalc",
+        "image_url": null
       },
       "maker_spark": {
         "title": "Analog Pomodoro Timer Knob",
         "platform": "Arduino",
-        "idea": "Pair a rotary encoder with an OLED screen and quiet piezo buzzer on an Arduino Nano to start 25-minute focus blocks with zero phone contact.",
+        "idea": "Pair a rotary encoder with an OLED screen and quiet piezo buzzer on an Arduino Nano to start 25-minute focus blocks.",
         "difficulty": "Beginner",
         "reference_url": "https://docs.arduino.cc/"
       },
       "book_hook": {
-        "book_title": "The Art of Doing Science and Engineering",
-        "author": "Richard W. Hamming",
-        "hook": "If you do not work on an important problem in your field, it is unlikely you will do important work."
+        "book_title": "The Soul of a New Machine",
+        "author": "Tracy Kidder",
+        "hook": "Great engineering teams are often forged under tight constraints, clear taste, and shared pride in what they ship."
       },
-      "dsa_anchor": "Sliding Window — contrast fixed-size vs. variable-size window shrinking conditions.",
-      "exercise_cue": "10 pushups or a 10-minute brisk walk after reading.",
-      "generated_at": "2026-12-28T08:47:58.257283Z"
+      "dsa_anchor": "Binary Search on Answer — identify monotonic predicates to turn optimization into O(n log M) search.",
+      "exercise_cue": "2 minutes of shoulder mobility + 15 bodyweight squats.",
+      "generated_at": "2026-12-28T09:02:46.025424Z"
     },
     {
-      "schema_version": "1.2.0",
+      "schema_version": "1.3.0",
       "date_key": "2026-12-26",
       "status": "FALLBACK",
       "is_revealed": false,
       "articles": [
         {
-          "id": "2026-12-26-tech_history-e1d252ea",
+          "id": "2026-12-26-tech_history-0920521a",
           "slot": "TECH_HISTORY",
-          "title": "Can Microfluidics Solve the Biggest Data Center Cooling Challenges?",
-          "author": "The Lee Company",
-          "source_name": "IEEE Spectrum",
-          "canonical_url": "https://spectrum.ieee.org/ai-data-center-microfluidics-cooling",
-          "lead_excerpt": "*This article is brought to you by [The Lee Company](https://www.theleeco.com/).*",
+          "title": "Ethernet",
+          "author": "Wikipedia",
+          "source_name": "Tech History",
+          "canonical_url": "https://en.wikipedia.org/wiki/Ethernet",
+          "lead_excerpt": "Ethernet is a family of wired computer networking standards designed for local area networks (LAN), access networks, and metropolitan area networks (MAN).",
           "takeaway_note": null,
-          "read_time_min": 10,
+          "read_time_min": 6,
           "verbatim_body_md": "",
-          "content_sha256": "015926300c7ee66a6ed4912cf2648d8ac4cf3775be3ff4582f5d4d510a49abdb",
+          "content_sha256": "f2f81e8e841867a3d8bfd5f22715f743ee953bad298e0e40853766d85cecc0a7",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Ethernet_connector.webp/330px-Ethernet_connector.webp?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
           "curation_score": null,
           "is_saved": false,
           "feedback": "NONE"
         },
         {
-          "id": "2026-12-26-ai_eng-4e56cc06",
+          "id": "2026-12-26-ai_eng-98ef346b",
           "slot": "AI_ENG",
-          "title": "Moving away from Tailwind, and learning to structure my CSS",
+          "title": "Learning a few things about running SQLite",
           "author": "Julia Evans",
           "source_name": "Julia Evans",
-          "canonical_url": "https://jvns.ca/blog/2026/05/15/moving-away-from-tailwind--and-learning-to-structure-my-css-",
-          "lead_excerpt": "Hello! 8 years ago, I [wrote excitedly about discovering Tailwind](https://jvns.ca/blog/2018/11/01/tailwind--write-css-without-the-css/).",
+          "canonical_url": "https://jvns.ca/blog/2026/07/17/learning-about-running-sqlite",
+          "lead_excerpt": "Hello! I’ve been working on a Django site recently, and I decided to use SQLite as the database.",
           "takeaway_note": null,
-          "read_time_min": 10,
+          "read_time_min": 5,
           "verbatim_body_md": "",
-          "content_sha256": "2aa31a640e4f0e052c67a020f4701c6644f1494ec0bbdcacd3b394df09a500a6",
+          "content_sha256": "950e56af2d51cf0f8a8f17acfb2c8363eb50c8a3677f81ccd79fbf606ca8c795",
+          "image_url": null,
           "curation_score": null,
           "is_saved": false,
           "feedback": "NONE"
@@ -323,6 +339,7 @@
           "read_time_min": 3,
           "verbatim_body_md": "",
           "content_sha256": "d95d0f0ffb1d7b804537cb1ec7e39169ac451efca0c7793c3a1077ac0930587d",
+          "image_url": null,
           "curation_score": null,
           "is_saved": false,
           "feedback": "NONE"
@@ -330,7 +347,146 @@
       ],
       "quick_reads": [
         {
-          "id": "2026-12-26-quick-3ef9a2a6",
+          "id": "2026-12-26-quick-f46c6872",
+          "title": "Folklore.org: Calculator Construction Set",
+          "author": "Andy Hertzfeld",
+          "source_name": "Folklore.org",
+          "canonical_url": "https://www.folklore.org/Calculator_Construction_Set.html",
+          "lead_excerpt": "Chris Espinosa was one of Apple's earliest and youngest employees, who started work for the company at the ripe age of 14.",
+          "read_time_min": 2,
+          "content_sha256": "0f5d2191dbb2e38f5b2a49fe28ca29090acd20d51970ea836bc11206ca8d53fb",
+          "image_url": null,
+          "is_saved": false
+        },
+        {
+          "id": "2026-12-26-quick-6fa76898",
+          "title": "Unix",
+          "author": "Wikipedia",
+          "source_name": "Tech History",
+          "canonical_url": "https://en.wikipedia.org/wiki/Unix",
+          "lead_excerpt": "Unix is a family of multitasking, multi-user computer operating systems that derive from the original AT&T Unix, the development of which started in 1969 at the Bell Labs...",
+          "read_time_min": 6,
+          "content_sha256": "1a33a2681eea2d4f6f646c9b673838f05721dc095bcc3ab1a9cbb00c3ad62516",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Simh-pdp11-unix-sysiii.png/330px-Simh-pdp11-unix-sysiii.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "is_saved": false
+        },
+        {
+          "id": "2026-12-26-quick-e0606c23",
+          "title": "ARPANET",
+          "author": "Wikipedia",
+          "source_name": "Tech History",
+          "canonical_url": "https://en.wikipedia.org/wiki/ARPANET",
+          "lead_excerpt": "The Advanced Research Projects Agency Network (ARPANET) was the first wide-area packet-switched network with distributed control and one of the first computer networks to...",
+          "read_time_min": 6,
+          "content_sha256": "d19dd86400fda7583773609d0ac073702d3f9b6f48a3d8658d5604cce0980dc3",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Arpanet_logical_map%2C_march_1977.png/330px-Arpanet_logical_map%2C_march_1977.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "is_saved": false
+        }
+      ],
+      "ai_picks": [
+        {
+          "id": "pick-llamacpp",
+          "title": "llama.cpp",
+          "source_name": "GitHub",
+          "canonical_url": "https://github.com/ggml-org/llama.cpp",
+          "what_it_is": "C/C++ LLM inference runtime with quantization across CPUs, GPUs, and edge devices.",
+          "why_it_matters": "Lets builders benchmark quantized models locally at zero API cost."
+        },
+        {
+          "id": "pick-sglang",
+          "title": "SGLang",
+          "source_name": "GitHub",
+          "canonical_url": "https://github.com/sgl-project/sglang",
+          "what_it_is": "Fast serving framework for LLMs and VLMs with RadixAttention prefix caching.",
+          "why_it_matters": "Cuts latency drastically for multi-turn and agentic prompting."
+        },
+        {
+          "id": "pick-ollama",
+          "title": "Ollama",
+          "source_name": "GitHub",
+          "canonical_url": "https://github.com/ollama/ollama",
+          "what_it_is": "Simple local runner and API server for open-weight language models.",
+          "why_it_matters": "Great for rapid offline prototyping before moving to cloud GPUs."
+        }
+      ],
+      "history_highlight": {
+        "year": 1973,
+        "title": "The Xerox Alto Boots at PARC",
+        "narrative": "Long before the Mac or Windows, Xerox PARC engineers built the Alto — introducing the mouse, bitmapped GUI windows, and Ethernet in one machine.",
+        "source_url": "https://en.wikipedia.org/wiki/Xerox_Alto",
+        "image_url": null
+      },
+      "maker_spark": null,
+      "book_hook": {
+        "book_title": "The Art of Doing Science and Engineering",
+        "author": "Richard W. Hamming",
+        "hook": "If you do not work on an important problem in your field, it is unlikely you will do important work."
+      },
+      "dsa_anchor": "Sliding Window — contrast fixed-size vs. variable-size window shrinking conditions.",
+      "exercise_cue": "10 pushups or a 10-minute brisk walk after reading.",
+      "generated_at": "2026-12-28T09:02:48.606750Z"
+    },
+    {
+      "schema_version": "1.3.0",
+      "date_key": "2026-12-25",
+      "status": "FALLBACK",
+      "is_revealed": false,
+      "articles": [
+        {
+          "id": "2026-12-25-tech_history-c18fe879",
+          "slot": "TECH_HISTORY",
+          "title": "ENIAC",
+          "author": "Wikipedia",
+          "source_name": "Tech History",
+          "canonical_url": "https://en.wikipedia.org/wiki/ENIAC",
+          "lead_excerpt": "ENIAC was the first programmable, electronic, general-purpose digital computer, completed in 1945. Other computers had some of these features, but ENIAC was the first to have them all.",
+          "takeaway_note": null,
+          "read_time_min": 6,
+          "verbatim_body_md": "",
+          "content_sha256": "084993fa26c648d5a02163a721e2ff3dd979fef57c490521a446f14c73e74cd1",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/ENIAC_at_Moore_School_of_Electrical_Engineering_%282026-09-21%29.webp/330px-ENIAC_at_Moore_School_of_Electrical_Engineering_%282026-09-21%29.webp?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "curation_score": null,
+          "is_saved": false,
+          "feedback": "NONE"
+        },
+        {
+          "id": "2026-12-25-ai_eng-4e56cc06",
+          "slot": "AI_ENG",
+          "title": "Moving away from Tailwind, and learning to structure my CSS",
+          "author": "Julia Evans",
+          "source_name": "Julia Evans",
+          "canonical_url": "https://jvns.ca/blog/2026/05/15/moving-away-from-tailwind--and-learning-to-structure-my-css-",
+          "lead_excerpt": "Hello! 8 years ago, I [wrote excitedly about discovering Tailwind](https://jvns.ca/blog/2018/11/01/tailwind--write-css-without-the-css/).",
+          "takeaway_note": null,
+          "read_time_min": 10,
+          "verbatim_body_md": "",
+          "content_sha256": "2aa31a640e4f0e052c67a020f4701c6644f1494ec0bbdcacd3b394df09a500a6",
+          "image_url": null,
+          "curation_score": null,
+          "is_saved": false,
+          "feedback": "NONE"
+        },
+        {
+          "id": "2026-12-25-startup_prod-198ec7a5",
+          "slot": "STARTUP_PROD",
+          "title": "What I've Learned from Users",
+          "author": null,
+          "source_name": "Paul Graham",
+          "canonical_url": "http://www.paulgraham.com/users.html",
+          "lead_excerpt": "I recently told applicants to Y Combinator that the best advice I could give for getting in, per word, was > Explain what you've learned from users.",
+          "takeaway_note": "Focus on fundamentals that compound over time.",
+          "read_time_min": 10,
+          "verbatim_body_md": "",
+          "content_sha256": "8d743ea2f3d353f4dac22b5eb6e3725f630efb6f8c255f06ffe403b605c29ebe",
+          "image_url": null,
+          "curation_score": null,
+          "is_saved": false,
+          "feedback": "NONE"
+        }
+      ],
+      "quick_reads": [
+        {
+          "id": "2026-12-25-quick-3ef9a2a6",
           "title": "Links to CSS colour palettes",
           "author": "Julia Evans",
           "source_name": "Julia Evans",
@@ -338,10 +494,11 @@
           "lead_excerpt": "A while back I decided to stop using Tailwind for new projects and to just write vanilla CSS instead.",
           "read_time_min": 1,
           "content_sha256": "c18c7f88e325e7173243efc653890cee4ce80d97adfea5930636a436041416f5",
+          "image_url": null,
           "is_saved": false
         },
         {
-          "id": "2026-12-26-quick-11b3f011",
+          "id": "2026-12-25-quick-11b3f011",
           "title": "Examples for the tcpdump and dig man pages",
           "author": "Julia Evans",
           "source_name": "Julia Evans",
@@ -349,10 +506,11 @@
           "lead_excerpt": "Hello!",
           "read_time_min": 3,
           "content_sha256": "1d2ef2423182dc505c2d29fb313a2a1e6a87a71c75db724f8e8496c6ba65e784",
+          "image_url": null,
           "is_saved": false
         },
         {
-          "id": "2026-12-26-quick-6e241fbd",
+          "id": "2026-12-25-quick-6e241fbd",
           "title": "Some notes on starting to use Django",
           "author": "Julia Evans",
           "source_name": "Julia Evans",
@@ -360,6 +518,146 @@
           "lead_excerpt": "Hello! One of my favourite things is starting to learn an Old Boring Technology that I’ve never tried before but that has been around for 20+ years.",
           "read_time_min": 5,
           "content_sha256": "1bda64342067a2d933d20803b66cd25afe3951b896242373279492a0409b8ba0",
+          "image_url": null,
+          "is_saved": false
+        }
+      ],
+      "ai_picks": [
+        {
+          "id": "pick-smolagents",
+          "title": "Hugging Face smolagents",
+          "source_name": "GitHub",
+          "canonical_url": "https://github.com/huggingface/smolagents",
+          "what_it_is": "Lightweight library for building transparent tool-calling and code-action agents.",
+          "why_it_matters": "Keeps agent loops inspectable without hiding state."
+        },
+        {
+          "id": "pick-llamacpp",
+          "title": "llama.cpp",
+          "source_name": "GitHub",
+          "canonical_url": "https://github.com/ggml-org/llama.cpp",
+          "what_it_is": "C/C++ LLM inference runtime with quantization across CPUs, GPUs, and edge devices.",
+          "why_it_matters": "Lets builders benchmark quantized models locally at zero API cost."
+        },
+        {
+          "id": "pick-sglang",
+          "title": "SGLang",
+          "source_name": "GitHub",
+          "canonical_url": "https://github.com/sgl-project/sglang",
+          "what_it_is": "Fast serving framework for LLMs and VLMs with RadixAttention prefix caching.",
+          "why_it_matters": "Cuts latency drastically for multi-turn and agentic prompting."
+        }
+      ],
+      "history_highlight": {
+        "year": 1945,
+        "title": "Percy Spencer & the Melted Chocolate Bar",
+        "narrative": "While testing a radar magnetron at Raytheon, Percy Spencer noticed a candy bar melted in his pocket — leading directly to the first commercial microwave oven.",
+        "source_url": "https://en.wikipedia.org/wiki/Microwave_oven",
+        "image_url": null
+      },
+      "maker_spark": null,
+      "book_hook": {
+        "book_title": "Designing Data-Intensive Applications",
+        "author": "Martin Kleppmann",
+        "hook": "Reliability is not about preventing every fault; it is about designing systems that continue to work correctly even when components fail."
+      },
+      "dsa_anchor": "Monotonic Stack — solve Next Greater Element & Largest Rectangle in O(n).",
+      "exercise_cue": "Stand up, stretch hip flexors, and do 30 seconds of deep breathing.",
+      "generated_at": "2026-12-28T09:02:53.642613Z"
+    },
+    {
+      "schema_version": "1.3.0",
+      "date_key": "2026-12-24",
+      "status": "FALLBACK",
+      "is_revealed": false,
+      "articles": [
+        {
+          "id": "2026-12-24-tech_history-242eba34",
+          "slot": "TECH_HISTORY",
+          "title": "Apollo Guidance Computer",
+          "author": "Wikipedia",
+          "source_name": "Tech History",
+          "canonical_url": "https://en.wikipedia.org/wiki/Apollo_Guidance_Computer",
+          "lead_excerpt": "The Apollo Guidance Computer (AGC) is a digital computer produced for the Apollo program that was installed on board each Apollo command module (CM) and Apollo Lunar Module (LM).",
+          "takeaway_note": null,
+          "read_time_min": 6,
+          "verbatim_body_md": "",
+          "content_sha256": "6b2744fc7ad3fd5d00abed600c689e86a382647a2811310a7664ec633bbb07a2",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Agc_view.jpg/330px-Agc_view.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "curation_score": null,
+          "is_saved": false,
+          "feedback": "NONE"
+        },
+        {
+          "id": "2026-12-24-ai_eng-2e70d7be",
+          "slot": "AI_ENG",
+          "title": "Testing Vue components in the browser",
+          "author": "Julia Evans",
+          "source_name": "Julia Evans",
+          "canonical_url": "https://jvns.ca/blog/2026/05/02/testing-vue-components-in-the-browser",
+          "lead_excerpt": "Hello! One of my long term projects on here is [figuring out how to write frontend Javascript without using Node](https://jvns.ca/#javascript) or any other server JS runtime.",
+          "takeaway_note": null,
+          "read_time_min": 8,
+          "verbatim_body_md": "",
+          "content_sha256": "800aceabc28f6126fdc36194f27d609edb1c5626f7cfeef5434f2ac2f6b0e9c2",
+          "image_url": null,
+          "curation_score": null,
+          "is_saved": false,
+          "feedback": "NONE"
+        },
+        {
+          "id": "2026-12-24-startup_prod-0e5a935e",
+          "slot": "STARTUP_PROD",
+          "title": "Heresy",
+          "author": null,
+          "source_name": "Paul Graham",
+          "canonical_url": "http://www.paulgraham.com/heresy.html",
+          "lead_excerpt": "One of the most surprising things I've witnessed in my lifetime is the rebirth of the concept of heresy.",
+          "takeaway_note": "Focus on fundamentals that compound over time.",
+          "read_time_min": 10,
+          "verbatim_body_md": "",
+          "content_sha256": "517a20631672b8677d6eb67d32647693415d5f89961e52674fd3b879f6b8e96b",
+          "image_url": null,
+          "curation_score": null,
+          "is_saved": false,
+          "feedback": "NONE"
+        }
+      ],
+      "quick_reads": [
+        {
+          "id": "2026-12-24-quick-e54d75bf",
+          "title": "vLLM: Easy, Fast, and Cheap LLM Serving with PagedAttention",
+          "author": "vLLM Team",
+          "source_name": "vLLM Blog",
+          "canonical_url": "https://blog.vllm.ai/2023/06/20/vllm.html",
+          "lead_excerpt": "[**GitHub**](https://github.com/vllm-project/vllm) | [**Documentation**](https://vllm.readthedocs.io/en/latest/) | [**Paper**](https://arxiv.org/pdf/2309.06180.pdf)",
+          "read_time_min": 6,
+          "content_sha256": "bd7670d64cf4dc78f6e979752a96930f1f3664d5c4e2809f38f7a14cb45a6306",
+          "image_url": "https://vllm.ai/og?title=vLLM%3A%20Easy%2C%20Fast%2C%20and%20Cheap%20LLM%20Serving%20with%20PagedAttention&authors=Woosuk%20Kwon*%2C%20Zhuohan%20Li*%2C%20Siyuan%20Zhuang%2C%20Ying%20Sheng%2C%20Lianmin%20Zheng%2C%20Cody%20Yu%2C%20Joey%20Gonzalez%2C%20Hao%20Zhang%2C%20and%20Ion%20Stoica%20(*%20Equal%20Contribution)&date=2023-06-20&path=/blog",
+          "is_saved": false
+        },
+        {
+          "id": "2026-12-24-quick-2c031028",
+          "title": "Putting Ideas into Words",
+          "author": null,
+          "source_name": "Paul Graham",
+          "canonical_url": "http://www.paulgraham.com/words.html",
+          "lead_excerpt": "Writing about something, even something you know well, usually shows you that you didn't know it as well as you thought. Putting ideas into words is a severe test.",
+          "read_time_min": 5,
+          "content_sha256": "ccb923ca5a596f2d38a1fb0f7154559089538dca2cc4ba957c315f27a943fbab",
+          "image_url": null,
+          "is_saved": false
+        },
+        {
+          "id": "2026-12-24-quick-3a1b1c09",
+          "title": "Maker's Schedule, Manager's Schedule",
+          "author": "Paul Graham",
+          "source_name": "Paul Graham",
+          "canonical_url": "https://paulgraham.com/makersschedule.html",
+          "lead_excerpt": "\"...the mere consciousness of an engagement will sometimes worry a whole day.\"",
+          "read_time_min": 5,
+          "content_sha256": "1cb8cc623c44256cd98ce3de0ba3e3228b2c63b0f2bb085849672f508223cd3c",
+          "image_url": null,
           "is_saved": false
         }
       ],
@@ -370,40 +668,47 @@
           "source_name": "GitHub",
           "canonical_url": "https://github.com/vllm-project/vllm",
           "what_it_is": "High-throughput, memory-efficient inference and serving engine for LLMs.",
-          "why_it_matters": "Understanding PagedAttention and continuous batching is foundational for shipping low-latency AI backends."
+          "why_it_matters": "Foundational reference for PagedAttention and continuous batching."
         },
         {
           "id": "pick-smolagents",
           "title": "Hugging Face smolagents",
           "source_name": "GitHub",
           "canonical_url": "https://github.com/huggingface/smolagents",
-          "what_it_is": "Lightweight library for building tool-calling and code-executing agents with minimal abstraction.",
-          "why_it_matters": "Makes agent loops transparent and easy to inspect without hiding prompt state behind heavy frameworks."
+          "what_it_is": "Lightweight library for building transparent tool-calling and code-action agents.",
+          "why_it_matters": "Keeps agent loops inspectable without hiding state."
         },
         {
           "id": "pick-llamacpp",
           "title": "llama.cpp",
           "source_name": "GitHub",
           "canonical_url": "https://github.com/ggml-org/llama.cpp",
-          "what_it_is": "C/C++ LLM inference runtime supporting quantization across CPUs, GPUs, and edge hardware.",
-          "why_it_matters": "Lets builders benchmark quantized models locally with zero API cost and clear memory tradeoffs."
+          "what_it_is": "C/C++ LLM inference runtime with quantization across CPUs, GPUs, and edge devices.",
+          "why_it_matters": "Lets builders benchmark quantized models locally at zero API cost."
         }
       ],
       "history_highlight": {
         "year": 1969,
         "title": "First ARPANET Host-to-Host Message",
-        "narrative": "Researchers at UCLA attempted to send the word LOGIN to Stanford Research Institute over ARPANET; the system crashed after LO, inadvertently creating the first packet-switched network message.",
-        "source_url": "https://en.wikipedia.org/wiki/ARPANET"
+        "narrative": "Researchers at UCLA sent 'LO' before the system crashed on 'LOGIN', marking the very first packet-switched message on the precursor to the Internet.",
+        "source_url": "https://en.wikipedia.org/wiki/ARPANET",
+        "image_url": null
       },
-      "maker_spark": null,
+      "maker_spark": {
+        "title": "Local Air Quality CO2 Lamp",
+        "platform": "Raspberry Pi",
+        "idea": "Read an SCD40 CO2 sensor and subtly shift a warm LED from amber to teal when your study room needs fresh air.",
+        "difficulty": "Intermediate",
+        "reference_url": "https://www.raspberrypi.com/documentation/"
+      },
       "book_hook": {
-        "book_title": "Designing Data-Intensive Applications",
-        "author": "Martin Kleppmann",
-        "hook": "Reliability is not about preventing every fault; it is about designing systems that continue to work correctly even when individual components fail."
+        "book_title": "Where Good Ideas Come From",
+        "author": "Steven Johnson",
+        "hook": "Breakthrough inventions rarely arrive as sudden flashes — they grow from slow hunches colliding in open spaces."
       },
       "dsa_anchor": "Topological Sort — compare Kahn's BFS indegree queue with DFS post-order cycle detection.",
       "exercise_cue": "Step outside for 10 minutes without headphones or phone.",
-      "generated_at": "2026-12-28T08:48:04.991199Z"
+      "generated_at": "2026-12-28T09:02:56.335259Z"
     }
   ]
 }

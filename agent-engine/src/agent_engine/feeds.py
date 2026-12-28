@@ -46,19 +46,9 @@ DEFAULT_RSS_FEEDS: tuple[FeedSource, ...] = (
         slot_hint=ArticleSlot.AI_ENG,
     ),
     FeedSource(
-        name="Simon Willison TIL",
-        url="https://til.simonwillison.net/tils.atom",
-        slot_hint=ArticleSlot.AI_ENG,
-    ),
-    FeedSource(
         name="Hugging Face Blog",
         url="https://huggingface.co/blog/feed.xml",
         slot_hint=ArticleSlot.AI_ENG,
-    ),
-    FeedSource(
-        name="IEEE Spectrum",
-        url="https://spectrum.ieee.org/feeds/feed.rss",
-        slot_hint=ArticleSlot.TECH_HISTORY,
     ),
 )
 

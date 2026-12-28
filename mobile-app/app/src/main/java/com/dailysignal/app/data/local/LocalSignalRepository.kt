@@ -64,6 +64,7 @@ interface SignalRepository {
     fun updatePreferences(transform: (UserPreferences) -> UserPreferences)
     suspend fun upsertEdition(newEdition: DailyEdition)
     suspend fun upsertEditionsPool(pool: EditionsPool)
+    fun currentPoolDateKey(): String?
     fun rotateToNextEditionFromPool(): Boolean
     suspend fun upsertSyllabus(bundle: SyllabusBundle)
     suspend fun clearCacheAndReseed(today: String = LocalDate.now().toString())
@@ -103,6 +104,8 @@ class LocalSignalRepository(
 
     @Volatile
     private var editionsPool: List<DailyEdition> = emptyList()
+    @Volatile
+    private var editionsPoolDateKey: String? = null
     @Volatile
     private var poolIndex: Int = 0
 
@@ -145,6 +148,7 @@ class LocalSignalRepository(
         }
         if (loadedPool != null && loadedPool.editions.isNotEmpty()) {
             editionsPool = loadedPool.editions
+            editionsPoolDateKey = loadedPool.dateKey
             poolIndex = (getMeta(DailySignalDbHelper.META_POOL_INDEX)?.toIntOrNull() ?: 0)
                 .coerceIn(0, editionsPool.lastIndex)
         }
@@ -467,14 +471,22 @@ class LocalSignalRepository(
 
     override suspend fun upsertEditionsPool(pool: EditionsPool) = withContext(dbDispatcher) {
         if (pool.editions.isEmpty()) return@withContext
+        val isNewDate = pool.dateKey != editionsPoolDateKey
         editionsPool = pool.editions
-        poolIndex = 0
+        editionsPoolDateKey = pool.dateKey
+        if (isNewDate) {
+            poolIndex = 0
+            setMeta(DailySignalDbHelper.META_POOL_INDEX, "0")
+        } else {
+            poolIndex = poolIndex.coerceIn(0, editionsPool.lastIndex)
+        }
         setMeta(
             DailySignalDbHelper.META_EDITIONS_POOL_JSON,
             SignalJson.encodeToString(EditionsPool.serializer(), pool),
         )
-        setMeta(DailySignalDbHelper.META_POOL_INDEX, "0")
     }
+
+    override fun currentPoolDateKey(): String? = editionsPoolDateKey
 
     override fun rotateToNextEditionFromPool(): Boolean {
         val pool = editionsPool

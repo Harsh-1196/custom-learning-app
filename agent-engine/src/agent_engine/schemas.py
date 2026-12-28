@@ -16,7 +16,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-SCHEMA_VERSION = "1.2.0"
+SCHEMA_VERSION = "1.3.0"
 MAX_DEEP_READ_MIN = 15
 MAX_QUICK_READ_MIN = 6
 
@@ -77,9 +77,15 @@ class ArticleItem(BaseModel):
     read_time_min: int = Field(ge=1, le=MAX_DEEP_READ_MIN)
     verbatim_body_md: str = ""
     content_sha256: str
+    image_url: str | None = None
     curation_score: float | None = Field(default=None, ge=0.0, le=10.0)
     is_saved: bool = False
     feedback: FeedbackState = FeedbackState.NONE
+
+    @field_validator("image_url")
+    @classmethod
+    def _check_article_image_url(cls, value: str | None) -> str | None:
+        return None if value is None else _validate_http_url(value)
 
     @field_validator("canonical_url")
     @classmethod
@@ -123,7 +129,13 @@ class QuickReadItem(BaseModel):
     lead_excerpt: str = Field(min_length=1)
     read_time_min: int = Field(ge=1, le=MAX_QUICK_READ_MIN)
     content_sha256: str
+    image_url: str | None = None
     is_saved: bool = False
+
+    @field_validator("image_url")
+    @classmethod
+    def _check_quick_image_url(cls, value: str | None) -> str | None:
+        return None if value is None else _validate_http_url(value)
 
     @field_validator("canonical_url")
     @classmethod
@@ -161,6 +173,12 @@ class HistoryHighlight(BaseModel):
     title: str = Field(min_length=1)
     narrative: str = Field(min_length=1)
     source_url: str | None = None
+    image_url: str | None = None
+
+    @field_validator("image_url")
+    @classmethod
+    def _check_history_image_url(cls, value: str | None) -> str | None:
+        return None if value is None else _validate_http_url(value)
 
     @field_validator("source_url")
     @classmethod

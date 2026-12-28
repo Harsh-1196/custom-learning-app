@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import dataclass
+from urllib.parse import urljoin, urlsplit
 
 import httpx
 import trafilatura
@@ -46,6 +47,18 @@ class ExtractionError(ValueError):
         super().__init__(f"{url}: {reason}")
 
 
+_BAD_IMAGE_SUBSTRINGS = (
+    ".gif",
+    ".svg",
+    "turbifycdn",
+    "trans_1x1",
+    "spacer",
+    "favicon",
+    "sprite",
+    "pixel",
+)
+
+
 @dataclass(frozen=True)
 class ExtractionResult:
     canonical_url: str
@@ -58,6 +71,7 @@ class ExtractionResult:
     read_time_min: int
     code_fences_balanced: bool
     is_paywalled: bool
+    image_url: str | None = None
 
 
 def check_balanced_code_fences(markdown: str) -> bool:
@@ -132,7 +146,37 @@ def _code_language_callback(el: Tag) -> str | None:
     return None
 
 
-def _extract_metadata(soup: BeautifulSoup) -> tuple[str | None, str | None]:
+def _is_usable_image_url(candidate: str) -> bool:
+    lower = candidate.lower()
+    if not lower.startswith(("http://", "https://")):
+        return False
+    return not any(bad in lower for bad in _BAD_IMAGE_SUBSTRINGS)
+
+
+def _extract_image_url(soup: BeautifulSoup, page_url: str) -> str | None:
+    selectors = (
+        ("meta", {"property": "og:image:secure_url"}),
+        ("meta", {"property": "og:image"}),
+        ("meta", {"name": "twitter:image"}),
+        ("meta", {"name": "twitter:image:src"}),
+    )
+    for tag_name, attrs in selectors:
+        tag = soup.find(tag_name, attrs=attrs)
+        if not isinstance(tag, Tag):
+            continue
+        raw = tag.get("content")
+        if not isinstance(raw, str) or not raw.strip():
+            continue
+        resolved = urljoin(page_url, raw.strip())
+        if _is_usable_image_url(resolved):
+            return resolved
+    return None
+
+
+def _extract_metadata(
+    soup: BeautifulSoup,
+    page_url: str = "",
+) -> tuple[str | None, str | None, str | None]:
     title: str | None = None
     h1 = soup.find("h1")
     if isinstance(h1, Tag):
@@ -150,7 +194,9 @@ def _extract_metadata(soup: BeautifulSoup) -> tuple[str | None, str | None]:
         content = meta_author.get("content")
         if isinstance(content, str) and content.strip():
             author = content.strip()
-    return title, author
+
+    image_url = _extract_image_url(soup, page_url) if page_url else None
+    return title, author, image_url
 
 
 def _find_main_container(soup: BeautifulSoup) -> Tag:
@@ -219,10 +265,13 @@ def _extract_with_bs4_markdownify(html: str) -> str:
     return collapsed
 
 
-def extract_verbatim_markdown(html: str, url: str) -> tuple[str, str | None, str | None]:
-    """Deterministically extract clean, verbatim Markdown plus (title, author)."""
+def extract_verbatim_markdown(
+    html: str,
+    url: str,
+) -> tuple[str, str | None, str | None, str | None]:
+    """Deterministically extract clean verbatim Markdown plus (title, author, image_url)."""
     soup = BeautifulSoup(html, "html.parser")
-    title, author = _extract_metadata(soup)
+    title, author, image_url = _extract_metadata(soup, url)
 
     container = _find_main_container(soup)
     has_pre_blocks = bool(container.find("pre"))
@@ -257,9 +306,9 @@ def extract_verbatim_markdown(html: str, url: str) -> tuple[str, str | None, str
     ):
         fallback_md = _extract_with_bs4_markdownify(html)
         if fallback_md:
-            return fallback_md, title, author
+            return fallback_md, title, author, image_url
 
-    return traf_text, title, author
+    return traf_text, title, author, image_url
 
 
 def normalize_for_verbatim_match(text: str) -> str:
@@ -359,7 +408,7 @@ def extract_from_html(
     if http_status != 200:
         raise ExtractionError(canonical_url, f"Expected HTTP 200, got HTTP {http_status}")
 
-    verbatim_md, title, author = extract_verbatim_markdown(html, canonical_url)
+    verbatim_md, title, author, image_url = extract_verbatim_markdown(html, canonical_url)
     word_count = len(verbatim_md.split())
     paywalled = detect_paywall(html, verbatim_md, word_count, http_status=http_status)
     if paywalled:
@@ -391,7 +440,57 @@ def extract_from_html(
         read_time_min=read_time_min,
         code_fences_balanced=balanced,
         is_paywalled=paywalled,
+        image_url=image_url,
     )
+
+
+def _fetch_wikipedia_summary(
+    url: str,
+    http_client: httpx.Client,
+) -> tuple[str | None, str | None, str | None]:
+    """Fetch clean title, summary extract, and Wikimedia hero image via Wikipedia REST API."""
+    parts = urlsplit(url)
+    if "en.wikipedia.org" not in parts.netloc.lower() or not parts.path.startswith("/wiki/"):
+        return None, None, None
+    slug = parts.path[len("/wiki/") :].split("#", 1)[0].strip("/")
+    if not slug or ":" in slug:
+        return None, None, None
+    api_url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{slug}"
+    try:
+        resp = http_client.get(
+            api_url,
+            follow_redirects=True,
+            headers={
+                "User-Agent": "DailySignalBot/1.3 (https://github.com/Harsh-1196/custom-learning-app)"
+            },
+        )
+        if resp.status_code != 200:
+            return None, None, None
+        data = resp.json()
+    except (httpx.HTTPError, ValueError):
+        return None, None, None
+
+    title_raw = data.get("title")
+    title = str(title_raw).strip() if isinstance(title_raw, str) and title_raw.strip() else None
+    extract_raw = data.get("extract")
+    extract = (
+        str(extract_raw).strip()
+        if isinstance(extract_raw, str) and extract_raw.strip()
+        else None
+    )
+    img: str | None = None
+    thumb = data.get("thumbnail")
+    if isinstance(thumb, dict) and isinstance(thumb.get("source"), str):
+        cand = str(thumb["source"]).strip()
+        if _is_usable_image_url(cand):
+            img = cand
+    if img is None:
+        orig = data.get("originalimage")
+        if isinstance(orig, dict) and isinstance(orig.get("source"), str):
+            cand = str(orig["source"]).strip()
+            if _is_usable_image_url(cand):
+                img = cand
+    return title, extract, img
 
 
 def fetch_and_extract_article(
@@ -401,11 +500,35 @@ def fetch_and_extract_article(
     max_read_time_min: int | None = None,
 ) -> ExtractionResult:
     """Fetch a live URL with tight timeout and run deterministic verbatim extraction."""
+    # Wikipedia REST API gives crisp hero photos & clean opening summaries without scraping bloat.
+    if "en.wikipedia.org/wiki/" in url.lower():
+        w_title, w_extract, w_img = _fetch_wikipedia_summary(url, http_client)
+        if w_extract and len(w_extract.split()) >= 30:
+            return ExtractionResult(
+                canonical_url=url,
+                http_status=200,
+                title=w_title,
+                author="Wikipedia",
+                verbatim_body_md=w_extract,
+                content_sha256=compute_content_sha256(w_extract),
+                word_count=len(w_extract.split()),
+                read_time_min=min(
+                    max_read_time_min or 8,
+                    max(4, min(10, estimate_read_time_min(w_extract) + 5)),
+                ),
+                code_fences_balanced=True,
+                is_paywalled=False,
+                image_url=w_img,
+            )
+
+    effective_min_words = 80 if "folklore.org" in url.lower() else min_words
     try:
         response = http_client.get(
             url,
             follow_redirects=True,
-            headers={"User-Agent": "DailySignalBot/0.1 (+https://github.com/daily-signal)"},
+            headers={
+                "User-Agent": "DailySignalBot/1.3 (https://github.com/Harsh-1196/custom-learning-app)"
+            },
         )
     except httpx.TimeoutException as exc:
         raise ExtractionError(url, f"Request timed out: {exc}") from exc
@@ -416,6 +539,6 @@ def fetch_and_extract_article(
         html=response.text,
         canonical_url=url,
         http_status=response.status_code,
-        min_words=min_words,
+        min_words=effective_min_words,
         max_read_time_min=max_read_time_min,
     )

@@ -78,6 +78,50 @@ class EditionSyncController(
         return SyncOutcome.SYNCED
     }
 
+    /**
+     * Refresh the remote pool & syllabus in the background WITHOUT overwriting the user's
+     * currently visible rotated edition on the same day.
+     */
+    suspend fun syncPoolIfNewer(
+        baseUrl: String,
+        timeoutMs: Long = LIVE_FALLBACK_TIMEOUT_MS,
+    ): SyncOutcome {
+        val trimmed = baseUrl.trim()
+        if (trimmed.isEmpty()) return SyncOutcome.SKIPPED_NO_URL
+
+        val safeTimeoutMs = timeoutMs.coerceAtLeast(100L)
+        val deadlineMs = System.currentTimeMillis() + safeTimeoutMs
+        val fetchedPool = try {
+            withTimeoutOrNull(safeTimeoutMs) {
+                fetcher.fetchEditionsPool(trimmed, safeTimeoutMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+            }
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (_: Throwable) {
+            null
+        } ?: return SyncOutcome.OFFLINE_FALLBACK
+
+        if (fetchedPool.dateKey != repository.currentPoolDateKey()) {
+            repository.upsertEditionsPool(fetchedPool)
+        }
+        repository.updatePreferences { it.copy(lastSyncEpochMs = System.currentTimeMillis()) }
+
+        val remainingMs = (deadlineMs - System.currentTimeMillis()).coerceAtLeast(0L)
+        if (remainingMs >= 250L) {
+            val fetchedSyllabus = try {
+                withTimeoutOrNull(remainingMs) {
+                    fetcher.fetchSyllabus(trimmed, remainingMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+                }
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+                null
+            }
+            fetchedSyllabus?.let { syllabus -> repository.upsertSyllabus(syllabus) }
+        }
+        return SyncOutcome.SYNCED
+    }
+
     suspend fun revealOrFetchWithFallback(
         today: String,
         baseUrl: String,

@@ -86,6 +86,7 @@ class EditionSyncControllerTest {
             _edition.value = newEdition
         }
         override suspend fun upsertEditionsPool(pool: com.dailysignal.app.data.model.EditionsPool) = Unit
+        override fun currentPoolDateKey(): String? = _edition.value?.dateKey
         override fun rotateToNextEditionFromPool(): Boolean = false
         override suspend fun upsertSyllabus(bundle: SyllabusBundle) {
             _tracks.value = bundle.tracks

@@ -18,7 +18,7 @@ class ContractDeserializationTest {
         val file = File("src/main/assets/seeds/daily_edition.json")
         assertTrue("Expected seed daily_edition.json at ${file.absolutePath}", file.exists())
         val edition = SignalJson.decodeFromString(DailyEdition.serializer(), file.readText())
-        assertEquals("1.2.0", edition.schemaVersion)
+        assertEquals("1.3.0", edition.schemaVersion)
         assertEquals(3, edition.articles.size)
         assertEquals(
             setOf(ArticleSlot.TECH_HISTORY, ArticleSlot.AI_ENG, ArticleSlot.STARTUP_PROD),

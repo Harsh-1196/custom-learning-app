@@ -1,21 +1,22 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "date_key": "2026-12-28",
   "status": "FALLBACK",
   "is_revealed": false,
   "articles": [
     {
-      "id": "2026-12-28-tech_history-970c0138",
+      "id": "2026-12-28-tech_history-8c3795c3",
       "slot": "TECH_HISTORY",
-      "title": "Power-Hungry Data Centers Welcome Analog Chips in 2027",
-      "author": "Rahul Rao",
-      "source_name": "IEEE Spectrum",
-      "canonical_url": "https://spectrum.ieee.org/analog-ai-chips",
-      "lead_excerpt": "Engineers repurpose the low-power tech for large language models",
+      "title": "Folklore.org: Saving Lives",
+      "author": "Andy Hertzfeld",
+      "source_name": "Folklore.org",
+      "canonical_url": "https://www.folklore.org/Saving_Lives.html",
+      "lead_excerpt": "We always thought of the Macintosh as a fast computer, since its 68000 microprocessor was effectively 10 times faster than an Apple II, but our Achilles heel was the floppy disk.",
       "takeaway_note": null,
-      "read_time_min": 7,
+      "read_time_min": 3,
       "verbatim_body_md": "",
-      "content_sha256": "39992ffea141c6fbe1b58ebd12b2ac8b734e0b5602eb82caf692b04495a80077",
+      "content_sha256": "3e3c5f333a562bd3ba133c46574764c36a4d97d587d05e38a3204f8b4f10b957",
+      "image_url": null,
       "curation_score": null,
       "is_saved": false,
       "feedback": "NONE"
@@ -32,6 +33,7 @@
       "read_time_min": 5,
       "verbatim_body_md": "",
       "content_sha256": "e2868a46ccd9e1cca4b2e26c3b43e8c15d43e149399c1dace899d34e18bf2900",
+      "image_url": null,
       "curation_score": null,
       "is_saved": false,
       "feedback": "NONE"
@@ -48,6 +50,7 @@
       "read_time_min": 2,
       "verbatim_body_md": "",
       "content_sha256": "1b75a23304a11679b14916b3027e66c387d14fcc94a5caf9623fa70c59b42b10",
+      "image_url": null,
       "curation_score": null,
       "is_saved": false,
       "feedback": "NONE"
@@ -55,78 +58,82 @@
   ],
   "quick_reads": [
     {
-      "id": "2026-12-28-quick-2f1792d1",
-      "title": "Humanoid Robots Take a Step Back From Legs",
-      "author": "Evan Ackerman",
-      "source_name": "IEEE Spectrum",
-      "canonical_url": "https://spectrum.ieee.org/wheeled-humanoid-robot",
-      "lead_excerpt": "2027 will see more wheeled humanoids in a bid to improve safety",
+      "id": "2026-12-28-quick-2a6beb02",
+      "title": "Microwave oven",
+      "author": "Wikipedia",
+      "source_name": "Tech History",
+      "canonical_url": "https://en.wikipedia.org/wiki/Microwave_oven",
+      "lead_excerpt": "A microwave oven, or simply microwave, is an electric oven that heats and cooks food by exposing it to electromagnetic radiation in the microwave frequency range.",
       "read_time_min": 6,
-      "content_sha256": "e08b4736be8f9a2e2cfb81bfafe384ea181c246c5c83b4d36ce1b2b028cdea49",
+      "content_sha256": "0010b1f19c442fbf88039c4f954b71431475ae8214067ed41d0fa77de4dffc20",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Panasonic_NN-SD69LS_20220410.jpg/330px-Panasonic_NN-SD69LS_20220410.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
       "is_saved": false
     },
     {
-      "id": "2026-12-28-quick-8b034b7a",
-      "title": "Guarding the Planet from Solar Storms",
-      "author": "Tereza Pultarova",
-      "source_name": "IEEE Spectrum",
-      "canonical_url": "https://spectrum.ieee.org/guarding-from-solar-storms",
-      "lead_excerpt": "In 2027, a cubesat will test a new way to alert power grids",
-      "read_time_min": 5,
-      "content_sha256": "01b8a14b8104c5a2498502b9f2412f3226bee687a7c853dfc370e15371918de1",
+      "id": "2026-12-28-quick-6e313c31",
+      "title": "Xerox Alto",
+      "author": "Wikipedia",
+      "source_name": "Tech History",
+      "canonical_url": "https://en.wikipedia.org/wiki/Xerox_Alto",
+      "lead_excerpt": "The Xerox Alto is a computer system developed at Xerox PARC in the 1970s.",
+      "read_time_min": 6,
+      "content_sha256": "7d01be311ae49951018c8de58ddd076e26a578ba5030e0546bb78867ed296f8d",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Xero_Alto_Computer.jpg/330px-Xero_Alto_Computer.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
       "is_saved": false
     },
     {
-      "id": "2026-12-28-quick-98ef346b",
-      "title": "Learning a few things about running SQLite",
-      "author": "Julia Evans",
-      "source_name": "Julia Evans",
-      "canonical_url": "https://jvns.ca/blog/2026/07/17/learning-about-running-sqlite",
-      "lead_excerpt": "Hello! I’ve been working on a Django site recently, and I decided to use SQLite as the database.",
-      "read_time_min": 5,
-      "content_sha256": "950e56af2d51cf0f8a8f17acfb2c8363eb50c8a3677f81ccd79fbf606ca8c795",
+      "id": "2026-12-28-quick-0a51dbe3",
+      "title": "MS-DOS",
+      "author": "Wikipedia",
+      "source_name": "Tech History",
+      "canonical_url": "https://en.wikipedia.org/wiki/MS-DOS",
+      "lead_excerpt": "MS-DOS is an operating system for x86-based personal computers mostly developed by Microsoft.",
+      "read_time_min": 6,
+      "content_sha256": "5fc22804f09d3fa9c1cc93b2c9e537e7c0f68be9c03f6c5a3fc3b730ce9e4474",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/StartingMsdos.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
       "is_saved": false
     }
   ],
   "ai_picks": [
+    {
+      "id": "pick-ollama",
+      "title": "Ollama",
+      "source_name": "GitHub",
+      "canonical_url": "https://github.com/ollama/ollama",
+      "what_it_is": "Simple local runner and API server for open-weight language models.",
+      "why_it_matters": "Great for rapid offline prototyping before moving to cloud GPUs."
+    },
+    {
+      "id": "pick-litgpt",
+      "title": "LitGPT",
+      "source_name": "GitHub",
+      "canonical_url": "https://github.com/Lightning-AI/litgpt",
+      "what_it_is": "Clean single-file implementations of 20+ open LLMs for pretraining and fine-tuning.",
+      "why_it_matters": "Easy to read line by line when learning transformer internals."
+    },
     {
       "id": "pick-vllm",
       "title": "vLLM (PagedAttention)",
       "source_name": "GitHub",
       "canonical_url": "https://github.com/vllm-project/vllm",
       "what_it_is": "High-throughput, memory-efficient inference and serving engine for LLMs.",
-      "why_it_matters": "Understanding PagedAttention and continuous batching is foundational for shipping low-latency AI backends."
-    },
-    {
-      "id": "pick-smolagents",
-      "title": "Hugging Face smolagents",
-      "source_name": "GitHub",
-      "canonical_url": "https://github.com/huggingface/smolagents",
-      "what_it_is": "Lightweight library for building tool-calling and code-executing agents with minimal abstraction.",
-      "why_it_matters": "Makes agent loops transparent and easy to inspect without hiding prompt state behind heavy frameworks."
-    },
-    {
-      "id": "pick-llamacpp",
-      "title": "llama.cpp",
-      "source_name": "GitHub",
-      "canonical_url": "https://github.com/ggml-org/llama.cpp",
-      "what_it_is": "C/C++ LLM inference runtime supporting quantization across CPUs, GPUs, and edge hardware.",
-      "why_it_matters": "Lets builders benchmark quantized models locally with zero API cost and clear memory tradeoffs."
+      "why_it_matters": "Foundational reference for PagedAttention and continuous batching."
     }
   ],
   "history_highlight": {
-    "year": 1969,
-    "title": "First ARPANET Host-to-Host Message",
-    "narrative": "Researchers at UCLA attempted to send the word LOGIN to Stanford Research Institute over ARPANET; the system crashed after LO, inadvertently creating the first packet-switched network message.",
-    "source_url": "https://en.wikipedia.org/wiki/ARPANET"
+    "year": 1984,
+    "title": "Apple Ships the Original Macintosh 128K",
+    "narrative": "Armed with tight memory constraints, Steve Jobs and a tiny team pushed software polish and boot speed to ship a friendly graphical computer for everyday people.",
+    "source_url": "https://www.folklore.org/Saving_Lives.html",
+    "image_url": null
   },
   "maker_spark": null,
   "book_hook": {
-    "book_title": "Designing Data-Intensive Applications",
-    "author": "Martin Kleppmann",
-    "hook": "Reliability is not about preventing every fault; it is about designing systems that continue to work correctly even when individual components fail."
+    "book_title": "Hackers & Painters",
+    "author": "Paul Graham",
+    "hook": "Software design is closer to sketching and painting than building a bridge: make a small working prototype first, then refine."
   },
-  "dsa_anchor": "Binary Search on Answer — identify monotonic predicates to turn optimization into O(n log M) search.",
-  "exercise_cue": "2 minutes of shoulder mobility + 15 bodyweight squats.",
-  "generated_at": "2026-12-28T08:47:48.977843Z"
+  "dsa_anchor": "Topological Sort — compare Kahn's BFS indegree queue with DFS post-order cycle detection.",
+  "exercise_cue": "Step outside for 10 minutes without headphones or phone.",
+  "generated_at": "2026-12-28T09:02:34.805542Z"
 }
